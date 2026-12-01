@@ -221,7 +221,14 @@ function clearSessionCookie() {
 }
 
 function serveStatic(request, response, pathname) {
-  const route = pathname === "/" ? "/index.html" : pathname === "/admin" ? "/admin.html" : pathname;
+  let decodedPathname;
+  try {
+    decodedPathname = decodeURIComponent(pathname);
+  } catch {
+    sendJson(response, 400, { error: "Invalid file path." });
+    return;
+  }
+  const route = decodedPathname === "/" ? "/index.html" : decodedPathname === "/admin" ? "/admin.html" : decodedPathname;
   const filePath = resolve(projectDir, `.${normalize(route)}`);
   if (!filePath.startsWith(`${resolve(projectDir)}${sep}`) && filePath !== resolve(projectDir, "index.html")) {
     sendJson(response, 403, { error: "Forbidden." });
