@@ -36,7 +36,7 @@
     {
       "sectionId": "me-s6",
       "heading": "Current Session Progress",
-      "body": "The training tool displays your current-session progress, including sections opened, assignment checklist items completed, and quiz questions answered. This information is temporary and is not permanently stored. Do not enter student names or private student information into the training tool."
+      "body": "Your lesson progress—including sections opened and practice checklist items completed—and quiz attempts are saved to the demo account. This information remains available after a page refresh. Do not enter student names or private student information into the training tool."
     }
   ],
   "assignments": [

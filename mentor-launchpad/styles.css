@@ -56,6 +56,9 @@ h2 { font-size: 24px; line-height: 1.3; }
 .dashboard-header { margin: 4px 0 39px; }
 .dashboard-header .eyebrow { margin-bottom: 17px; }
 .dashboard-header .lead { margin-top: 10px; }
+.dashboard-header.training-complete { padding: 22px 26px; border: 1px solid #b8d5c1; border-radius: 10px; background: #edf7f0; }
+.dashboard-header.training-complete .eyebrow { color: var(--green); }
+.dashboard-header.training-complete .lead { color: #355e45; }
 .progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
 .progress-top h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
 .progress-value { color: #737579; font-size: 16px; }

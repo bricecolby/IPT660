@@ -1,5 +1,6 @@
 const app = document.querySelector('#app-view');
 const navButtons = [...document.querySelectorAll('[data-view]')];
+const QUIZ_PASSING_SCORE = 4;
 
 const state = {
   view: 'dashboard',
@@ -181,6 +182,7 @@ async function loadModules() {
         selectedAnswer: null,
         quizUnlocked: (saved.completedAssignments || []).length >= taskCount(module),
         moduleCompleted: quizFinished &&
+          correctAnswers.size >= QUIZ_PASSING_SCORE &&
           (saved.completedAssignments || []).length >= taskCount(module),
         expandedSection: (saved.viewedSections || []).at(-1) || null,
         answeredQuestions,
@@ -241,10 +243,17 @@ function viewedSectionCount(module, progress = lessonProgress.get(module.moduleI
   ).length;
 }
 
+function quizIsPassed(progress) {
+  return Boolean(
+    progress?.quizFinished &&
+    progress.correctAnswers?.size >= QUIZ_PASSING_SCORE
+  );
+}
+
 function moduleIsComplete(module, progress = lessonProgress.get(module.moduleId)) {
   return Boolean(
     progress?.moduleCompleted ||
-    (progress?.quizFinished && progress.checkedTasks.size >= taskCount(module))
+    (quizIsPassed(progress) && progress.checkedTasks.size >= taskCount(module))
   );
 }
 
@@ -358,8 +367,7 @@ function saveActiveProgress() {
     state.quizUnlocked || state.checkedTasks.size >= taskCount();
 
   state.moduleCompleted =
-    state.moduleCompleted ||
-    (state.quizFinished && state.checkedTasks.size >= taskCount());
+    quizIsPassed(state) && state.checkedTasks.size >= taskCount();
 
   lessonProgress.set(state.activeModuleId, {
     openedSections: new Set(state.openedSections),
@@ -391,8 +399,8 @@ function loadProgress(moduleId) {
   );
 
   state.moduleCompleted = Boolean(
-    progress?.moduleCompleted ||
-    (progress?.quizFinished && progress.checkedTasks.size >= taskCount(module))
+    quizIsPassed(progress) &&
+    progress.checkedTasks.size >= taskCount(module)
   );
 
   state.expandedSection = progress?.expandedSection || null;
@@ -441,15 +449,17 @@ function renderDashboard() {
   const completedModules = lessonModules.filter(module =>
     moduleIsComplete(module)
   ).length;
+  const trainingComplete =
+    lessonModules.length > 0 && completedModules === lessonModules.length;
 
   app.innerHTML = `<div class="page-wrap">
-    <div class="dashboard-header">
-      <p class="eyebrow">Dashboard · Current session</p>
-      <h1>Ready to begin?</h1>
-      <p class="lead">Start a lesson and your current-session progress will appear here.</p>
+    <div class="dashboard-header${trainingComplete ? ' training-complete' : ''}"${trainingComplete ? ' role="status"' : ''}>
+      <p class="eyebrow">Dashboard</p>
+      <h1>${trainingComplete ? 'Training complete!' : 'Ready to begin?'}</h1>
+      <p class="lead">${trainingComplete ? 'You’ve completed all modules and passed every quiz. You can revisit the lessons and quizzes anytime.' : 'Choose a module to start its lesson, complete the practice steps, then take the quiz.'}</p>
     </div>
     <section class="learning-path-card" aria-labelledby="learning-path-title">
-      <div class="learning-path-heading"><div><h2 id="learning-path-title">Your learning path</h2><p>Complete the practice checklist and quiz in each module to finish it.</p></div><span>${completedModules} of ${lessonModules.length} complete</span></div>
+      <div class="learning-path-heading"><div><h2 id="learning-path-title">Your learning path</h2><p>Complete the practice checklist and score at least 4/5 on the quiz to finish each module.</p></div><span>${completedModules} of ${lessonModules.length} complete</span></div>
       <div class="learning-path-track" style="--module-count:${lessonModules.length}">${lessonModules.map((module, index) => {
         const completed = moduleIsComplete(module);
         const started = !completed && moduleIsStarted(module);
@@ -468,12 +478,20 @@ function renderDashboard() {
           const viewed = viewedSectionCount(module, progress);
           const taskDone = progress?.checkedTasks.size || 0;
           const quizDone = progress?.answeredQuestions.size || 0;
+          const quizUnlocked = isQuizUnlocked(module.moduleId);
+          const quizPassed = quizIsPassed(progress);
           const quizStatus = progress?.quizFinished
-            ? `Complete · ${progress.correctAnswers.size}/${module.quizBank.length} correct`
+            ? `${quizPassed ? 'Passed' : 'Not passed'} · ${progress.correctAnswers.size}/${module.quizBank.length} correct`
             : quizDone
               ? `${quizDone} of ${module.quizBank.length} answered`
               : 'Not started';
-          const quizUnlocked = isQuizUnlocked(module.moduleId);
+          const quizActionLabel = !quizUnlocked
+            ? 'Quiz locked'
+            : progress?.quizFinished
+              ? quizPassed
+                ? 'Review quiz'
+                : 'Retake quiz'
+              : 'Start quiz';
           const icon = module.moduleId.includes('google-voice')
             ? '☎'
             : module.moduleId.includes('mentor-expectations')
@@ -488,11 +506,10 @@ function renderDashboard() {
               <div><span>Practice</span><strong>${taskDone} of ${taskCount(module)} steps</strong></div>
               <div><span>Quiz</span><strong>${quizUnlocked ? quizStatus : 'Locked · finish practice first'}</strong></div>
             </div>
-            <div class="module-actions"><button class="button" type="button" data-open-module="${module.moduleId}">${viewed ? 'Continue lesson' : 'Start lesson'}</button><button class="button secondary" type="button" data-open-quiz="${module.moduleId}" ${quizUnlocked ? '' : 'disabled'} aria-label="${quizUnlocked ? `${module.title} quiz` : `${module.title} quiz locked. Complete all practice steps to unlock it.`}">${quizUnlocked ? progress?.quizFinished ? 'Review quiz' : 'Start quiz' : 'Quiz locked'}</button></div>
+            <div class="module-actions"><button class="button" type="button" data-open-module="${module.moduleId}">${viewed ? 'Continue lesson' : 'Start lesson'}</button><button class="button secondary" type="button" data-open-quiz="${module.moduleId}" ${quizUnlocked ? '' : 'disabled'} aria-label="${quizUnlocked ? `${module.title} quiz` : `${module.title} quiz locked. Complete all practice steps to unlock it.`}">${quizActionLabel}</button></div>
           </article>`;
         }).join('')}</div>
     </section>
-    <p class="session-note">Lesson sections viewed and practice steps completed are saved to the demo database, including after a page refresh.</p>
   </div>`;
 
   app.querySelectorAll('[data-open-module]').forEach(button =>
@@ -547,6 +564,28 @@ function showQuiz(moduleId = state.activeModuleId) {
     render();
     return;
   }
+
+  if (state.quizFinished && !quizIsPassed(state)) {
+    startNewQuizAttempt();
+    return;
+  }
+
+  state.view = 'quiz';
+  render();
+}
+
+function startNewQuizAttempt() {
+  state.quizIndex = 0;
+  state.selectedAnswer = null;
+  state.answeredQuestions.clear();
+  state.correctAnswers.clear();
+  state.quizFinished = false;
+  state.quizError = '';
+  state.moduleCompleted = false;
+
+  moduleData.quizBank.forEach(question => {
+    quizFeedbackByQuestion.delete(question.questionId);
+  });
 
   state.view = 'quiz';
   render();
@@ -812,28 +851,23 @@ function nextQuestion() {
 function renderQuizResults() {
   const score = state.correctAnswers.size;
   const total = moduleData.quizBank.length;
+  const passed = quizIsPassed(state);
+  const resultHeading = passed
+    ? score === total
+      ? 'You got every question right.'
+      : 'You passed the knowledge check.'
+    : `You need at least ${QUIZ_PASSING_SCORE} of ${total} correct to pass.`;
+  const resultSummary = passed
+    ? 'You can revisit the lesson sections and review the setup steps whenever you need to.'
+    : 'Review the lesson, then try the quiz again.';
 
-  app.innerHTML = `<div class="page-wrap"><div class="lesson-toolbar"><button class="back-link" type="button" data-action="lesson">← Back to lesson</button><span class="lesson-count">QUIZ COMPLETE · ${moduleData.title}</span></div><p class="eyebrow">Nice work</p><h1>You finished the knowledge check.</h1><section class="quiz-card"><p class="results-score">${score} / ${total}</p><h2>${score === total ? 'You got every question right.' : 'You’ve completed all the questions.'}</h2><p class="results-summary">${score === total ? 'You’re ready to use what you learned.' : 'You can revisit the lesson sections and review the setup steps whenever you need to.'} Your quiz attempts have been saved.</p><div class="quiz-actions"><button class="button secondary" type="button" data-action="retry">Try quiz again</button><button class="button" type="button" data-action="lesson">Return to lesson</button></div></section></div>`;
+  app.innerHTML = `<div class="page-wrap"><div class="lesson-toolbar"><button class="back-link" type="button" data-action="lesson">← Back to lesson</button><span class="lesson-count">QUIZ COMPLETE · ${moduleData.title}</span></div><p class="eyebrow">${passed ? 'Nice work' : 'Keep practicing'}</p><h1>You finished the knowledge check.</h1><section class="quiz-card"><p class="results-score">${score} / ${total}</p><h2>${resultHeading}</h2><p class="results-summary">${resultSummary} Your quiz attempts have been saved.</p><div class="quiz-actions"><button class="button secondary" type="button" data-action="retry">Try quiz again</button><button class="button" type="button" data-action="lesson">Return to lesson</button></div></section></div>`;
 
   app.querySelectorAll('[data-action="lesson"]').forEach(button =>
     button.addEventListener('click', () => showLesson())
   );
 
-  app.querySelector('[data-action="retry"]').addEventListener('click', () => {
-    state.quizIndex = 0;
-    state.selectedAnswer = null;
-    state.answeredQuestions.clear();
-    state.correctAnswers.clear();
-    state.quizFinished = false;
-    state.quizError = '';
-
-    moduleData.quizBank.forEach(question => {
-      quizFeedbackByQuestion.delete(question.questionId);
-    });
-
-    state.view = 'quiz';
-    render();
-  });
+  app.querySelector('[data-action="retry"]').addEventListener('click', startNewQuizAttempt);
 }
 
 navButtons.forEach(button =>
