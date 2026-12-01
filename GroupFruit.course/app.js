@@ -19,6 +19,7 @@ const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (character)
 
 const sectionById = (id) => course.sections.find((section) => section.sectionId === id);
 const allQuestions = () => course.quizBank ?? [];
+const learnerViewIds = () => (course.views ?? []).map((view) => view.viewId);
 const answeredCount = () => Object.keys(session.answers).length;
 const correctCount = () => Object.values(session.answers).filter((answer) => answer.correct).length;
 const slug = (value = "") => String(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -43,6 +44,15 @@ function safeEmbedUrl(video) {
   try {
     const parsed = new URL(video.embedUrl);
     return parsed.protocol === "https:" && parsed.hostname === "www.youtube.com" && /^\/embed\/[\w-]+$/.test(parsed.pathname) ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function safeExternalUrl(value = "") {
+  try {
+    const parsed = new URL(value);
+    return ["https:", "http:"].includes(parsed.protocol) ? parsed.href : "";
   } catch {
     return "";
   }
@@ -179,9 +189,105 @@ function renderDashboard() {
   const dashboardImages = imageGallery(dashboardView?.images ?? [], "Dashboard illustrations");
 
   main.innerHTML = `${pageHeading("Dashboard · R5 Dashboard of session data", dashboardView?.title ?? "Quiz Results & Needed Instruction", "Review your quiz results and feedback, then return to the linked Chapter 8 sections whenever you want.")}
-    <div class="dashboard-wireframe__results"><article class="metric"><span>Quiz score so far</span><strong>${correctCount()} / ${answered}</strong></article><article class="metric"><span>Questions answered</span><strong>${answered} / ${questions.length}</strong></article><article class="metric"><span>Chapter sections opened</span><strong>${session.viewedSections.size}</strong></article><article class="metric"><span>Views visited</span><strong>${session.visitedViews.length} / 3</strong></article><article class="metric"><span>Interactions this session</span><strong>${session.interactions}</strong></article><article class="metric"><span>Session time</span><strong>${durationText()}</strong></article></div>
+    <div class="dashboard-wireframe__results"><article class="metric"><span>Quiz score so far</span><strong>${correctCount()} / ${answered}</strong></article><article class="metric"><span>Questions answered</span><strong>${answered} / ${questions.length}</strong></article><article class="metric"><span>Chapter sections opened</span><strong>${session.viewedSections.size}</strong></article><article class="metric"><span>Views visited</span><strong>${session.visitedViews.length} / ${learnerViewIds().length}</strong></article><article class="metric"><span>Interactions this session</span><strong>${session.interactions}</strong></article><article class="metric"><span>Session time</span><strong>${durationText()}</strong></article></div>
     <section class="dashboard-card"><h2>${escapeHtml(progressText)}</h2><p>This score is for your own learning, not a grade. It is held only for this browser session.</p>${empty}<ol class="response-list">${feedbackList}</ol><div class="dashboard-actions"><button class="button secondary" type="button" data-go="chapter">Return to Chapter 8</button><button class="button" type="button" data-go="quiz">${answered ? "Review the quiz" : "Start the quiz"}</button></div></section>
     ${dashboardImages}<aside class="notice-card">Session data clears when this page is refreshed or closed. There is no account, backend, or saved record.</aside>`;
+}
+
+function searchableText(value, field = "") {
+  if (value == null || ["sectionId", "questionId", "viewId", "resourceId", "sourceId", "targetViewId", "src", "embedUrl", "url", "provider", "placement"].includes(field)) return [];
+  if (typeof value === "string") return value.includes("PLACEHOLDER") || value.includes("PLACEHOLDER_") ? [] : [value];
+  if (Array.isArray(value)) return value.flatMap((item) => searchableText(item));
+  if (typeof value === "object") return Object.entries(value).flatMap(([key, item]) => searchableText(item, key));
+  return [];
+}
+
+function practicalSearchIndex() {
+  const entries = [];
+  const add = (entry) => {
+    const text = [...new Set([entry.title, ...(entry.parts ?? [])].filter(Boolean))].join(" ").trim();
+    if (text) entries.push({ ...entry, text, normalized: text.toLocaleLowerCase() });
+  };
+
+  const chapterView = course.views?.find((view) => view.viewId === "chapter");
+  const displayedChapterSections = new Set(chapterView?.contentSectionIds ?? []);
+  for (const section of course.sections ?? []) {
+    if (!displayedChapterSections.has(section.sectionId)) continue;
+    add({ kind: "section", title: section.heading, sectionId: section.sectionId, parts: searchableText(section) });
+  }
+  const practice = course.sections?.find((section) => section.scenarioPractice)?.scenarioPractice;
+  if (practice) add({ kind: "view", title: practice.title, viewId: "quiz", parts: searchableText(practice) });
+  for (const [index, question] of allQuestions().entries()) {
+    add({ kind: "question", title: `Quiz question ${index + 1}: ${question.prompt}`, questionId: question.questionId, parts: searchableText(question) });
+  }
+  for (const view of course.views ?? []) {
+    add({ kind: "view", title: view.title ?? view.label, viewId: view.viewId, parts: searchableText(view) });
+    if (view.viewId === "practical-application") {
+      for (const link of view.linkPlaceholder?.links ?? []) {
+        add({ kind: "resource", title: link.title ?? link.label ?? "Classroom application link", description: link.description, url: link.url, parts: searchableText(link) });
+      }
+    }
+  }
+
+  // These are visible learner-facing labels and descriptions rendered by the app.
+  add({ kind: "view", title: "Course navigation and learner tools", viewId: "dashboard", parts: ["Chapter 8", "Quiz", "Dashboard", "Picking fruit", "describe the classroom issue", "search the course", "classroom application links", "links for classroom application will be added here", "search stays inside this prototype", "session progress", "quiz results", "score", "questions answered", "chapter sections opened", "interactions this session", "session time", "feedback", "needed instruction", "return to Chapter 8", "review the quiz", "answer five ungraded questions", "check answer", "your answers are a private self-check and stay in this browser session only"] });
+  return entries;
+}
+
+function searchResults(query) {
+  const terms = [...new Set(query.toLocaleLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [])];
+  if (!terms.length) return [];
+  return practicalSearchIndex().map((entry) => {
+    const title = entry.title.toLocaleLowerCase();
+    const matched = terms.filter((term) => entry.normalized.includes(term));
+    const score = matched.length * 2 + terms.filter((term) => title.includes(term)).length * 3 + (entry.normalized.includes(query.toLocaleLowerCase()) ? 4 : 0);
+    return { ...entry, score, queryTerms: terms };
+  }).filter((entry) => entry.score > 0).sort((a, b) => b.score - a.score).slice(0, 12);
+}
+
+function searchResultMarkup(result) {
+  const target = result.kind === "section"
+    ? `<a class="button secondary" href="#${escapeHtml(result.sectionId)}" data-search-section="${escapeHtml(result.sectionId)}">Open Chapter section</a>`
+    : result.kind === "question"
+      ? `<button class="button secondary" type="button" data-search-question="${escapeHtml(result.questionId)}">Open Quiz question</button>`
+      : result.kind === "resource"
+        ? (safeExternalUrl(result.url) ? `<a class="button secondary" href="${escapeHtml(safeExternalUrl(result.url))}" target="_blank" rel="noopener noreferrer">Open link</a>` : `<span class="practical-result-current">Link details</span>`)
+        : `<button class="button secondary" type="button" data-go="${escapeHtml(result.viewId ?? "practical-application")}">Open view</button>`;
+  const excerpt = result.parts?.find((part) => part && result.queryTerms.some((term) => part.toLocaleLowerCase().includes(term))) ?? result.parts?.find(Boolean) ?? result.text;
+  const action = result.viewId === "practical-application" ? `<span class="practical-result-current">This view</span>` : target;
+  return `<article class="practical-result"><h3>${escapeHtml(result.title)}</h3><p>${escapeHtml(excerpt.slice(0, 280))}${excerpt.length > 280 ? "…" : ""}</p>${action}</article>`;
+}
+
+function renderPracticalApplication(results = null, query = "") {
+  const view = course.views?.find((item) => item.viewId === "practical-application");
+  const linkPlaceholder = view?.linkPlaceholder;
+  const links = linkPlaceholder?.links ?? [];
+  const resultsMarkup = results === null ? "" : results.length
+    ? `<p class="practical-search__count" role="status">${results.length} matching result${results.length === 1 ? "" : "s"}${results.length === 12 ? " (top matches shown)" : ""}</p><div class="practical-results">${results.map(searchResultMarkup).join("")}</div>`
+    : `<p class="empty-state" role="status">No matches yet. Try a different phrase or a few key words from the classroom issue.</p>`;
+  const linksMarkup = links.length
+    ? `<div class="practical-link-list">${links.map((link) => {
+      const url = safeExternalUrl(link.url);
+      const citation = link.title ?? link.label ?? link.url ?? "Classroom link";
+      const summaryFields = [
+        ["Description of the source", link.description],
+        ["Troubleshooting", link.troubleshooting],
+        ["Summary", link.summary],
+        ["Research findings", link.researchFindings],
+        ["Significance", link.significance],
+        ["Application", link.application],
+        ["Caveat", link.caveat],
+        ["Examples", link.examples],
+      ].filter(([, text]) => text);
+      return `<article class="practical-link-card"><h3>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(citation)}</a>` : escapeHtml(citation)}</h3>${summaryFields.map(([heading, text]) => `<section class="source-summary-field"><h4>${escapeHtml(heading)}</h4><p>${escapeHtml(text)}</p></section>`).join("")}${url ? `<a class="source-url" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open outside source</a>` : ""}</article>`;
+    }).join("")}</div>`
+    : `<p class="practical-link-placeholder">${escapeHtml(linkPlaceholder?.message ?? "Links for classroom application will be added here.")}</p>`;
+
+  main.innerHTML = `${pageHeading("Classroom application", view?.title ?? "Picking fruit to eat: Quick access to practical application in the classroom", view?.introduction ?? "Describe a classroom issue to search this prototype.")}
+    <section class="practical-search-card"><form id="practical-search-form" class="practical-search-form"><label for="classroom-issue-search">Describe the classroom issue</label><p class="practical-search-help">Search stays inside this prototype and checks its Chapter 8 content, quiz questions and feedback, and course views, including this view.</p><div class="practical-search-controls"><input id="classroom-issue-search" name="query" type="search" maxlength="240" required value="${escapeHtml(query)}" placeholder="Example: Our group agreed too quickly without checking safety"><button class="button" type="submit">Search the course</button></div></form></section>
+    <section class="practical-search-results" aria-label="Search results">${resultsMarkup}</section>
+    <section class="dashboard-card practical-links"><h2>${escapeHtml(linkPlaceholder?.label ?? "Classroom application links")}</h2>${linksMarkup}</section>
+    <div class="wireframe-view__actions"><button class="button secondary" type="button" data-go="chapter">Return to Chapter 8</button></div>`;
 }
 
 function updateNavigation() {
@@ -192,13 +298,14 @@ function updateNavigation() {
 }
 
 function showView(view, { moveFocus = false, updateHash = true } = {}) {
-  if (!["chapter", "quiz", "dashboard"].includes(view)) view = "chapter";
+  if (!learnerViewIds().includes(view) || !["chapter", "quiz", "dashboard", "practical-application"].includes(view)) view = "chapter";
   activeView = view;
   if (!session.visitedViews.includes(view)) session.visitedViews.push(view);
   updateNavigation();
   if (view === "chapter") renderChapter();
   if (view === "quiz") renderQuiz();
   if (view === "dashboard") renderDashboard();
+  if (view === "practical-application") renderPracticalApplication();
   if (updateHash && window.location.hash !== `#${view}-view`) history.replaceState(null, "", `#${view}-view`);
   if (moveFocus) {
     main.focus({ preventScroll: true });
@@ -242,6 +349,24 @@ main.addEventListener("click", (event) => {
     return;
   }
 
+  const searchSection = event.target.closest("[data-search-section]");
+  if (searchSection) {
+    event.preventDefault();
+    openChapterReference(searchSection.dataset.searchSection);
+    return;
+  }
+
+  const searchQuestion = event.target.closest("[data-search-question]");
+  if (searchQuestion) {
+    session.interactions += 1;
+    showView("quiz", { moveFocus: false });
+    const question = main.querySelector(`#${CSS.escape(searchQuestion.dataset.searchQuestion)}`);
+    question?.scrollIntoView({ behavior: "smooth", block: "center" });
+    question?.setAttribute("tabindex", "-1");
+    question?.focus({ preventScroll: true });
+    return;
+  }
+
   const checkButton = event.target.closest("[data-check-answer]");
   if (checkButton) {
     const question = allQuestions().find((item) => item.questionId === checkButton.dataset.checkAnswer);
@@ -263,6 +388,18 @@ main.addEventListener("click", (event) => {
   }
 });
 
+main.addEventListener("submit", (event) => {
+  if (event.target.id !== "practical-search-form") return;
+  event.preventDefault();
+  const form = event.target;
+  const query = new FormData(form).get("query")?.toString().trim() ?? "";
+  if (!query) return;
+  session.interactions += 1;
+  const results = searchResults(query);
+  renderPracticalApplication(results, query);
+  main.querySelector(".practical-search-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
 main.addEventListener("change", (event) => {
   const input = event.target.closest('input[type="radio"]');
   if (!input) return;
@@ -282,7 +419,7 @@ main.addEventListener("toggle", (event) => {
 
 window.addEventListener("hashchange", () => {
   const view = window.location.hash.replace(/^#/, "").replace(/-view$/, "");
-  if (["chapter", "quiz", "dashboard"].includes(view) && view !== activeView) {
+  if (learnerViewIds().includes(view) && view !== activeView) {
     showView(view, { updateHash: false });
   }
 });
@@ -295,7 +432,7 @@ fetch("./GroupFruit.course.json")
   .then((data) => {
     course = data;
     const initialView = window.location.hash.replace(/^#/, "").replace(/-view$/, "");
-    showView(["chapter", "quiz", "dashboard"].includes(initialView) ? initialView : "chapter", { updateHash: false });
+    showView(learnerViewIds().includes(initialView) ? initialView : "chapter", { updateHash: false });
   })
   .catch((error) => {
     main.innerHTML = `<section class="error-state"><strong>Course content didn’t load.</strong><p>Open this folder in VS Code and start a local preview (such as Live Server) from <code>index.html</code>. The page reads the adjacent JSON file, so it needs a local preview address to load it.</p><p class="error-detail">${escapeHtml(error.message)}</p></section>`;

@@ -177,7 +177,7 @@ h1 { margin: 0; color: var(--forest-dark); font-size: clamp(2rem, 5vw, 3.3rem); 
 .empty-state { padding: 1rem; border-radius: 14px; color: var(--muted); background: #f7f8f5; line-height: 1.55; }
 .notice-card { padding: 1rem 1.15rem; border-color: #e7d64d; background: var(--gold-soft); line-height: 1.55; }
 
-/* Wireframe structure: the shared navigation opens one of these three views. */
+/* Wireframe structure: the shared navigation opens the course views. */
 .wireframe-view { display: grid; gap: 1rem; }
 .wireframe-view[hidden] { display: none; }
 
@@ -198,6 +198,31 @@ h1 { margin: 0; color: var(--forest-dark); font-size: clamp(2rem, 5vw, 3.3rem); 
 .needed-instruction { margin-top: .8rem; padding: .85rem 1rem; border-left: 4px solid var(--gold); border-radius: 0 12px 12px 0; background: var(--gold-soft); line-height: 1.55; }
 .needed-instruction .video-link { margin-right: .8rem; }
 .dashboard-wireframe__answers { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+
+/* Practical application view: local search across learner-facing course content. */
+.practical-search-card { padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: 20px; background: rgba(255, 254, 251, .96); box-shadow: var(--shadow); }
+.practical-search-form label { display: block; margin-bottom: .35rem; color: var(--forest-dark); font-weight: 800; }
+.practical-search-help { margin: 0 0 .8rem; color: var(--muted); line-height: 1.55; }
+.practical-search-controls { display: flex; align-items: stretch; gap: .7rem; }
+.practical-search-controls input { flex: 1; min-width: 0; min-height: 48px; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: white; }
+.practical-search-controls input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.practical-search-results { margin-top: 1rem; }
+.practical-search__count { color: var(--muted); }
+.practical-results { display: grid; gap: .75rem; }
+.practical-result { padding: 1rem 1.15rem; border: 1px solid var(--line); border-left: 4px solid var(--lilac); border-radius: 0 15px 15px 0; background: var(--paper); box-shadow: var(--shadow); }
+.practical-result h3 { margin: 0 0 .45rem; color: var(--forest-dark); font-size: 1.08rem; }
+.practical-result p { margin: 0 0 .8rem; color: var(--muted); line-height: 1.55; }
+.practical-links { margin-top: 1rem; }
+.practical-link-placeholder { margin-bottom: 0; padding: 1rem; border: 1px dashed var(--lilac); border-radius: 13px; color: var(--muted); background: var(--lilac-pale); }
+.practical-link-list { display: grid; gap: 1rem; }
+.practical-link-card { position: relative; padding: 1rem 1.15rem 1rem 4.1rem; border: 1px solid var(--line); border-left: 4px solid var(--lilac); border-radius: 0 15px 15px 0; background: var(--paper); }
+.practical-link-card::before { content: ""; position: absolute; top: .8rem; left: .65rem; width: 2.8rem; height: 2.8rem; background: url("image for many pages raspberry 1 .png") center / contain no-repeat; }
+.practical-link-card h3 { margin: 0 0 .9rem; color: var(--forest-dark); font-size: 1.08rem; line-height: 1.5; overflow-wrap: anywhere; }
+.practical-link-card h3 a, .source-url { color: var(--forest-dark); font-weight: 750; }
+.source-summary-field { margin-top: .8rem; }
+.source-summary-field h4 { margin: 0 0 .2rem; color: var(--forest-dark); font-size: .9rem; }
+.source-summary-field p { margin: 0; color: var(--muted); line-height: 1.6; }
+.source-url { display: inline-block; margin-top: 1rem; }
 
 .chapter-primary-image { max-width: 560px; margin: 1rem auto; }
 .chapter-primary-image img { max-height: 360px; object-fit: contain; }
@@ -261,13 +286,14 @@ h1 { margin: 0; color: var(--forest-dark); font-size: clamp(2rem, 5vw, 3.3rem); 
 
 @media (max-width: 720px) {
   .site-header { align-items: flex-start; flex-direction: column; }
-  .view-nav { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .view-nav { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .view-nav button { padding: .62rem .4rem; font-size: .87rem; }
   .section-with-image { grid-template-columns: 1fr; }
   .section-image { max-height: 260px; }
   .chapter-wireframe__body, .quiz-wireframe__intro, .dashboard-wireframe__results { grid-template-columns: 1fr; }
   .chapter-wireframe__images { grid-template-columns: 1fr; }
   .callout-row { align-items: stretch; flex-direction: column; }
+  .practical-search-controls { flex-direction: column; }
   .callout-row .button { width: 100%; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .admin-filters { grid-template-columns: 1fr; }
