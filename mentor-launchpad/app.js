@@ -13,13 +13,9 @@ const state = {
   answeredQuestions: new Set(),
   correctAnswers: new Set(),
   quizFinished: false,
+  quizError: '',
 };
 
-const moduleSources = [
-  'email-signature-module.json',
-  'google-voice-setup-module.json',
-  'mentor-expectations-module.json',
-];
 const moduleChecklistOverrides = {
   'm01-email-signature': [
     'Open Gmail settings and find the Signature section.',
@@ -41,33 +37,172 @@ const moduleChecklistOverrides = {
     'Review meeting, documentation, administrator notification, and privacy expectations.',
   ],
 };
+
 const lessonProgress = new Map();
+const quizFeedbackByQuestion = new Map();
 let lessonModules = [];
 let moduleData;
 
-async function loadModules() {
-  try {
-    lessonModules = await Promise.all(moduleSources.map(loadModule));
-    moduleData = lessonModules[0];
-    state.activeModuleId = moduleData.moduleId;
-    render();
-  } catch (error) {
-    app.innerHTML = `<div class="page-wrap"><div class="empty-state"><h1>Lesson content could not be loaded</h1><p>Open this project through a local web server so the browser can load lesson JSON from the linked <strong>IPT660/content</strong> folder.</p><p>In VS Code, use Live Server on index.html, or run the local server instructions in the README.</p></div></div>`;
-  }
+function renderLogin() {
+  navButtons.forEach(button => {
+    button.hidden = true;
+  });
+
+  const mentorLabel = document.querySelector('.session-mentor');
+  mentorLabel.textContent = 'Not signed in';
+  document.querySelector('.avatar').hidden = true;
+
+  app.innerHTML = `
+    <div class="page-wrap">
+      <section class="content-panel login-panel" aria-labelledby="login-title">
+        <p class="eyebrow">UOS Mentor Launchpad</p>
+        <h1 id="login-title">Sign in</h1>
+        <p>Use the demo account to open your training dashboard.</p>
+
+        <form id="login-form">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" autocomplete="username" required>
+
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+
+          <p id="login-error" role="alert"></p>
+          <button class="button" type="submit">Sign in</button>
+        </form>
+
+        <p>Demo account: <code>demo</code> / <code>launchpad-demo</code></p>
+      </section>
+    </div>
+  `;
+
+  const form = app.querySelector('#login-form');
+  const errorMessage = app.querySelector('#login-error');
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    errorMessage.textContent = '';
+
+    try {
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: form.elements.username.value,
+          password: form.elements.password.value
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        errorMessage.textContent = result.error || 'Sign-in failed.';
+        return;
+      }
+
+      mentorLabel.textContent = result.displayName;
+      document.querySelector('.avatar').hidden = false;
+      navButtons.forEach(button => {
+        button.hidden = false;
+      });
+
+      await loadModules();
+    } catch (error) {
+      errorMessage.textContent = 'Could not reach the server. Check that it is running.';
+    }
+  });
 }
 
-async function loadModule(filename) {
-  let lastError;
-  for (const source of [`./lesson_content/${filename}`, `../content/${filename}`, `./content/${filename}`]) {
-    try {
-      const response = await fetch(source);
-      if (response.ok) return response.json();
-      lastError = new Error(`Unable to load ${source}.`);
-    } catch (error) {
-      lastError = error;
+async function loadModules() {
+  try {
+    const listResponse = await fetch('/api/lessons');
+
+    if (!listResponse.ok) {
+      throw new Error('Could not load the lesson list.');
     }
+
+    const moduleList = await listResponse.json();
+
+    lessonModules = await Promise.all(
+      moduleList.map(async item => {
+        const response = await fetch(
+          `/api/lessons/${encodeURIComponent(item.moduleId)}`
+        );
+
+        if (!response.ok) {
+          throw new Error(`Could not load ${item.moduleId}.`);
+        }
+
+        return response.json();
+      })
+    );
+
+    // Load saved section and practice-task progress for every lesson.
+    for (const module of lessonModules) {
+      const progressResponse = await fetch(
+        `/api/progress/${encodeURIComponent(module.moduleId)}`
+      );
+
+      if (!progressResponse.ok) {
+        throw new Error(`Could not load progress for ${module.moduleId}.`);
+      }
+
+      const saved = await progressResponse.json();
+      const attemptsResponse = await fetch(
+        `/api/quiz-attempts/${encodeURIComponent(module.moduleId)}`
+      );
+
+      if (!attemptsResponse.ok) {
+        throw new Error(`Could not load quiz results for ${module.moduleId}.`);
+      }
+
+      const attempts = await attemptsResponse.json();
+      const answeredQuestions = new Set(
+        attempts.map(attempt => attempt.questionId)
+      );
+      const correctAnswers = new Set(
+        attempts
+          .filter(attempt => attempt.isCorrect)
+          .map(attempt => attempt.questionId)
+      );
+
+      attempts.forEach(attempt => {
+        quizFeedbackByQuestion.set(attempt.questionId, attempt.feedback);
+      });
+
+      const firstUnansweredIndex = module.quizBank.findIndex(
+        question => !answeredQuestions.has(question.questionId)
+      );
+      const quizFinished = answeredQuestions.size >= module.quizBank.length;
+
+      lessonProgress.set(module.moduleId, {
+        openedSections: new Set(saved.viewedSections || []),
+        checkedTasks: new Set(saved.completedAssignments || []),
+        quizIndex: quizFinished ? 0 : Math.max(firstUnansweredIndex, 0),
+        selectedAnswer: null,
+        quizUnlocked: (saved.completedAssignments || []).length >= taskCount(module),
+        moduleCompleted: quizFinished &&
+          (saved.completedAssignments || []).length >= taskCount(module),
+        expandedSection: (saved.viewedSections || []).at(-1) || null,
+        answeredQuestions,
+        correctAnswers,
+        quizFinished,
+      });
+    }
+
+    moduleData = lessonModules[0];
+    state.activeModuleId = moduleData.moduleId;
+    loadProgress(moduleData.moduleId);
+    render();
+  } catch (error) {
+    app.innerHTML = `
+      <div class="page-wrap">
+        <div class="empty-state">
+          <h1>Lesson content could not be loaded</h1>
+          <p>Check that you are signed in and the local server is running.</p>
+        </div>
+      </div>
+    `;
   }
-  throw lastError || new Error(`Unable to load ${filename}.`);
 }
 
 function refreshNav() {
@@ -75,12 +210,16 @@ function refreshNav() {
     const condensedNav = state.view === 'dashboard' || state.view === 'profile';
     button.hidden = condensedNav && button.dataset.view !== 'dashboard';
     button.classList.toggle('active', button.dataset.view === state.view);
+
     if (button.dataset.view === 'quiz') {
       const unlocked = isQuizUnlocked();
       button.disabled = !unlocked;
       button.textContent = unlocked ? 'Quiz' : 'Quiz · Locked';
       button.title = unlocked ? '' : 'Complete all practice steps to unlock the quiz';
-      button.setAttribute('aria-label', unlocked ? 'Quiz' : 'Quiz locked until all practice steps are complete');
+      button.setAttribute(
+        'aria-label',
+        unlocked ? 'Quiz' : 'Quiz locked until all practice steps are complete'
+      );
     }
   });
 }
@@ -91,38 +230,59 @@ function taskCount(module = moduleData) {
 
 function lessonSections(module = moduleData) {
   if (!module) return [];
-  return module.sections.filter(section => section.heading.trim().toLowerCase() !== 'current session progress');
+  return module.sections.filter(
+    section => section.heading.trim().toLowerCase() !== 'current session progress'
+  );
 }
 
 function viewedSectionCount(module, progress = lessonProgress.get(module.moduleId)) {
-  return lessonSections(module).filter(section => progress?.openedSections.has(section.sectionId)).length;
+  return lessonSections(module).filter(
+    section => progress?.openedSections.has(section.sectionId)
+  ).length;
 }
 
 function moduleIsComplete(module, progress = lessonProgress.get(module.moduleId)) {
-  return Boolean(progress?.moduleCompleted || (progress?.quizFinished && progress.checkedTasks.size >= taskCount(module)));
+  return Boolean(
+    progress?.moduleCompleted ||
+    (progress?.quizFinished && progress.checkedTasks.size >= taskCount(module))
+  );
 }
 
 function moduleIsStarted(module, progress = lessonProgress.get(module.moduleId)) {
-  return Boolean(progress && (viewedSectionCount(module, progress) || progress.checkedTasks.size || progress.answeredQuestions.size));
+  return Boolean(
+    progress &&
+    (viewedSectionCount(module, progress) ||
+      progress.checkedTasks.size ||
+      progress.answeredQuestions.size)
+  );
 }
 
 function isQuizUnlocked(moduleId = state.activeModuleId) {
   const module = lessonModules.find(item => item.moduleId === moduleId);
   if (!module) return false;
+
   if (moduleId === state.activeModuleId) {
     return state.quizUnlocked || state.checkedTasks.size >= taskCount(module);
   }
+
   const progress = lessonProgress.get(moduleId);
-  return Boolean(progress?.quizUnlocked || (progress && progress.checkedTasks.size >= taskCount(module)));
+  return Boolean(
+    progress?.quizUnlocked ||
+    (progress && progress.checkedTasks.size >= taskCount(module))
+  );
 }
 
 function practiceSteps(module = moduleData) {
   if (!module) return [];
-  return module.assignments[0].checklist || moduleChecklistOverrides[module.moduleId] || [module.assignments[0].title];
+  return module.assignments[0].checklist ||
+    moduleChecklistOverrides[module.moduleId] ||
+    [module.assignments[0].title];
 }
 
 function mentorExpectationsSection(sectionId) {
-  const resourceLink = (url, label) => `<a class="lesson-resource-link" href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
+  const resourceLink = (url, label) =>
+    `<a class="lesson-resource-link" href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
+
   const content = {
     s1: `<p class="lesson-section-intro">Mentors are an important part of the State Online Education Program (SOEP) team. This lesson focuses on four parts of the role:</p>
       <ul class="lesson-highlight-list"><li>Communicating with students and parents</li><li>Monitoring progress and setting goals</li><li>Helping students and parents get started</li><li>Documenting important issues and keeping the school team informed</li></ul>`,
@@ -140,25 +300,35 @@ function mentorExpectationsSection(sectionId) {
       <div class="lesson-content-group"><h3>Document significant communication</h3><p>Log important emails and communications in the SIS, such as a family death or another significant event.</p></div>
       <div class="lesson-content-group"><h3>Escalate concerns and protect privacy</h3><ul><li>Notify an administrator about significant or inappropriate student emails or issues.</li><li>Keep student information private and use approved school systems when documenting student details.</li></ul></div>`,
   };
-  return content[sectionId] || null;
+
+  return content[sectionId.replace(/^me-/, '')] || null;
 }
 
-function emailSignatureSection(sectionId) {
+function emailSignatureSection(sectionId, resources = []) {
+  const image = resources.find(
+    resource => resource.resourceId === 'gmail-signature-settings'
+  );
+  const imageMarkup = image
+    ? `<figure style="margin:1.5rem 0"><img src="${image.url}" alt="Gmail General settings with the Signature section highlighted" style="display:block;width:100%;max-width:900px;height:auto;border:1px solid #dadce0;border-radius:8px"><figcaption style="margin-top:.5rem;color:#5f6368;font-size:.9rem">${image.title}</figcaption></figure>`
+    : '';
+
   const content = {
     s1: `<p class="lesson-section-intro">Create and save your UOS Gmail signature, then verify it appears in a new message.</p>
       <ol class="lesson-highlight-list lesson-numbered-highlights"><li>Open Gmail settings.</li><li>Create and save your signature.</li><li>Verify it in a new message.</li></ol>`,
-    s2: `<div class="lesson-content-group"><h3>Open the Signature settings</h3><ol class="lesson-route-list"><li>Sign in to your UOS Gmail account.</li><li>Select the <strong>gear icon</strong> in the upper-right corner.</li><li>Select <strong>Settings</strong>.</li><li>In General settings, scroll to the <strong>Signature</strong> section.</li></ol></div>`,
+    s2: `<div class="lesson-content-group"><h3>Open the Signature settings</h3><ol class="lesson-route-list"><li>Sign in to your UOS Gmail account.</li><li>Select the <strong>gear icon</strong> in the upper-right corner.</li><li>Select <strong>Settings</strong>.</li><li>In General settings, scroll to the <strong>Signature</strong> section.</li></ol></div>${imageMarkup}`,
     s3: `<div class="lesson-content-group"><h3>Enter and save your signature</h3><ol class="lesson-route-list"><li>Enter the approved UOS signature information in the Signature section.</li><li>Select <strong>Save Changes</strong> before leaving Settings.</li></ol></div>
       <aside class="safety-note">The training tool does not automatically access or change your Gmail account.</aside>`,
     s4: `<div class="lesson-content-group"><h3>Check that it worked</h3><ol class="lesson-route-list"><li>Open a new email message in Gmail.</li><li>Confirm that your signature appears.</li><li>Return to this module and complete the assignment checklist.</li></ol></div>
       <aside class="safety-note">Do not enter your email password or other private account information into the training tool.</aside>`,
   };
+
   return content[sectionId] || null;
 }
 
 function googleVoiceSection(sectionId) {
   const voiceSettings = 'https://voice.google.com/u/1/settings#availabilitysettings';
   const calendarSettings = 'https://calendar.google.com/calendar/u/1/r/settings';
+
   const content = {
     s1: `<p class="lesson-section-intro">Set up your school-issued Google Voice number for work calls.</p>
       <ul class="lesson-highlight-list"><li>Activate your assigned number.</li><li>Record a voicemail greeting.</li><li>Choose any optional call settings you need.</li><li>Place calls using Google Voice.</li></ul>`,
@@ -177,13 +347,20 @@ function googleVoiceSection(sectionId) {
     s6: `<div class="lesson-content-group"><h3>Place calls and check voicemail</h3><ul><li>Use the Google Voice app on your phone to place calls so students see your Google Voice number instead of your personal number.</li><li>The app is also the quickest way to check Google Voice voicemail.</li><li>You do not need the app to receive calls.</li></ul></div>
       <div class="lesson-content-group"><h3>Recognize forwarded work calls</h3><p>If you turn on caller ID for forwarded calls, add a phone contact named <strong>Utah Online</strong> using your Google Voice number. Calls directed to Google Voice can then appear as Utah Online on your phone.</p></div>`,
   };
-  return content[sectionId] || null;
+
+  return content[sectionId.replace(/^gv-/, '')] || null;
 }
 
 function saveActiveProgress() {
   if (!state.activeModuleId) return;
-  state.quizUnlocked = state.quizUnlocked || state.checkedTasks.size >= taskCount();
-  state.moduleCompleted = state.moduleCompleted || (state.quizFinished && state.checkedTasks.size >= taskCount());
+
+  state.quizUnlocked =
+    state.quizUnlocked || state.checkedTasks.size >= taskCount();
+
+  state.moduleCompleted =
+    state.moduleCompleted ||
+    (state.quizFinished && state.checkedTasks.size >= taskCount());
+
   lessonProgress.set(state.activeModuleId, {
     openedSections: new Set(state.openedSections),
     checkedTasks: new Set(state.checkedTasks),
@@ -200,22 +377,60 @@ function saveActiveProgress() {
 
 function loadProgress(moduleId) {
   const progress = lessonProgress.get(moduleId);
+
   state.openedSections = new Set(progress?.openedSections || []);
   state.checkedTasks = new Set(progress?.checkedTasks || []);
   state.quizIndex = progress?.quizIndex || 0;
   state.selectedAnswer = progress?.selectedAnswer ?? null;
+
   const module = lessonModules.find(item => item.moduleId === moduleId);
-  state.quizUnlocked = Boolean(progress?.quizUnlocked || (progress && progress.checkedTasks.size >= taskCount(module)));
-  state.moduleCompleted = Boolean(progress?.moduleCompleted || (progress?.quizFinished && progress.checkedTasks.size >= taskCount(module)));
+
+  state.quizUnlocked = Boolean(
+    progress?.quizUnlocked ||
+    (progress && progress.checkedTasks.size >= taskCount(module))
+  );
+
+  state.moduleCompleted = Boolean(
+    progress?.moduleCompleted ||
+    (progress?.quizFinished && progress.checkedTasks.size >= taskCount(module))
+  );
+
   state.expandedSection = progress?.expandedSection || null;
   state.answeredQuestions = new Set(progress?.answeredQuestions || []);
   state.correctAnswers = new Set(progress?.correctAnswers || []);
   state.quizFinished = progress?.quizFinished || false;
+  state.quizError = '';
+}
+
+async function persistActiveProgress() {
+  if (!state.activeModuleId) return;
+
+  try {
+    const response = await fetch(
+      `/api/progress/${encodeURIComponent(state.activeModuleId)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          viewedSections: [...state.openedSections],
+          completedAssignments: [...state.checkedTasks]
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const result = await response.json();
+      console.error('Progress was not saved:', result.error);
+    }
+  } catch (error) {
+    console.error('Could not save progress:', error);
+  }
 }
 
 function render() {
   saveActiveProgress();
   refreshNav();
+
   if (state.view === 'dashboard') renderDashboard();
   if (state.view === 'lesson') renderLesson();
   if (state.view === 'quiz') renderQuiz();
@@ -223,7 +438,10 @@ function render() {
 }
 
 function renderDashboard() {
-  const completedModules = lessonModules.filter(module => moduleIsComplete(module)).length;
+  const completedModules = lessonModules.filter(module =>
+    moduleIsComplete(module)
+  ).length;
+
   app.innerHTML = `<div class="page-wrap">
     <div class="dashboard-header">
       <p class="eyebrow">Dashboard · Current session</p>
@@ -236,6 +454,7 @@ function renderDashboard() {
         const completed = moduleIsComplete(module);
         const started = !completed && moduleIsStarted(module);
         const status = completed ? 'Completed' : started ? 'In progress' : 'Not started';
+
         return `<div class="learning-path-step ${completed ? 'complete' : started ? 'in-progress' : ''}">
           <span class="learning-path-marker" aria-hidden="true">${completed ? '✓' : index + 1}</span>
           <div class="learning-path-copy"><small>Module ${index + 1}</small><strong>${module.title}</strong><span>${status}</span></div>
@@ -251,9 +470,16 @@ function renderDashboard() {
           const quizDone = progress?.answeredQuestions.size || 0;
           const quizStatus = progress?.quizFinished
             ? `Complete · ${progress.correctAnswers.size}/${module.quizBank.length} correct`
-            : quizDone ? `${quizDone} of ${module.quizBank.length} answered` : 'Not started';
+            : quizDone
+              ? `${quizDone} of ${module.quizBank.length} answered`
+              : 'Not started';
           const quizUnlocked = isQuizUnlocked(module.moduleId);
-          const icon = module.moduleId.includes('google-voice') ? '☎' : module.moduleId.includes('mentor-expectations') ? '◎' : '✉';
+          const icon = module.moduleId.includes('google-voice')
+            ? '☎'
+            : module.moduleId.includes('mentor-expectations')
+              ? '◎'
+              : '✉';
+
           return `<article class="dashboard-module-card">
             <div class="dashboard-module-heading"><span class="module-icon" aria-hidden="true">${icon}</span><div><p class="module-sequence">Module ${index + 1}</p><h3>${module.title}</h3></div></div>
             <p class="module-assignment-title">${module.assignments[0].title}</p>
@@ -266,33 +492,45 @@ function renderDashboard() {
           </article>`;
         }).join('')}</div>
     </section>
-    <p class="session-note">Progress and metrics are stored temporarily in this browser and clear when the session ends.</p>
+    <p class="session-note">Lesson sections viewed and practice steps completed are saved to the demo database, including after a page refresh.</p>
   </div>`;
-  app.querySelectorAll('[data-open-module]').forEach(button => button.addEventListener('click', () => showLesson(button.dataset.openModule)));
-  app.querySelectorAll('[data-open-quiz]').forEach(button => button.addEventListener('click', () => showQuiz(button.dataset.openQuiz)));
+
+  app.querySelectorAll('[data-open-module]').forEach(button =>
+    button.addEventListener('click', () => showLesson(button.dataset.openModule))
+  );
+
+  app.querySelectorAll('[data-open-quiz]').forEach(button =>
+    button.addEventListener('click', () => showQuiz(button.dataset.openQuiz))
+  );
 }
 
 function selectModule(moduleId) {
   if (!lessonModules.some(module => module.moduleId === moduleId)) return false;
+
   if (moduleId !== state.activeModuleId) {
     saveActiveProgress();
     moduleData = lessonModules.find(module => module.moduleId === moduleId);
     state.activeModuleId = moduleId;
     loadProgress(moduleId);
   }
+
   return true;
 }
 
 function showLesson(moduleId = state.activeModuleId) {
   if (typeof moduleId !== 'string') moduleId = state.activeModuleId;
   if (moduleId && !selectModule(moduleId)) return;
+
   const sections = lessonSections(moduleData);
+
   if (!state.expandedSection && sections.length) {
     state.expandedSection = sections[0].sectionId;
     state.openedSections.add(state.expandedSection);
   }
+
   state.view = 'lesson';
   render();
+  persistActiveProgress();
 }
 
 function showDashboard() {
@@ -303,11 +541,13 @@ function showDashboard() {
 function showQuiz(moduleId = state.activeModuleId) {
   if (typeof moduleId !== 'string') moduleId = state.activeModuleId;
   if (moduleId && !selectModule(moduleId)) return;
+
   if (!isQuizUnlocked()) {
     state.view = 'lesson';
     render();
     return;
   }
+
   state.view = 'quiz';
   render();
 }
@@ -317,49 +557,104 @@ function showProfile() {
   render();
 }
 
+async function signOut() {
+  try {
+    await fetch('/api/logout', { method: 'POST' });
+  } finally {
+    lessonProgress.clear();
+    quizFeedbackByQuestion.clear();
+    lessonModules = [];
+    moduleData = undefined;
+    state.activeModuleId = null;
+    state.openedSections = new Set();
+    state.checkedTasks = new Set();
+    state.answeredQuestions = new Set();
+    state.correctAnswers = new Set();
+    state.quizFinished = false;
+    state.view = 'dashboard';
+    navButtons.forEach(button => { button.hidden = true; });
+    document.querySelector('.avatar').hidden = true;
+    renderLogin();
+  }
+}
+
 function renderProfile() {
+  const signedInName = document.querySelector('.session-mentor').textContent;
+  const initials = signedInName
+    .split(/\s+/)
+    .map(part => part[0] || '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   app.innerHTML = `<div class="page-wrap">
     <div class="lesson-toolbar"><button class="back-link" type="button" data-action="dashboard">← Back to dashboard</button><span class="lesson-count">MENTOR PROFILE</span></div>
     <section class="profile-card" aria-labelledby="profile-name">
-      <div class="profile-heading"><div class="profile-avatar" aria-hidden="true">JM</div><div><p class="eyebrow">New mentor</p><h1 id="profile-name">Jordan Miller</h1><p class="profile-subtitle">Utah Online School mentor</p></div></div>
+      <div class="profile-heading"><div class="profile-avatar" aria-hidden="true">${initials}</div><div><p class="eyebrow">Demo mentor</p><h1 id="profile-name">${signedInName}</h1><p class="profile-subtitle">Utah Online School mentor</p></div></div>
       <div class="profile-details">
         <div class="profile-detail"><span>Hire Date</span><strong>November 5, 2026</strong></div>
         <div class="profile-detail"><span>Designation</span><strong>SOEP</strong></div>
         <div class="profile-detail"><span>Grades</span><strong>9–12</strong></div>
         <div class="profile-detail"><span>City</span><strong>Santaquin, UT</strong></div>
       </div>
+      <div class="profile-actions"><button class="button secondary" type="button" data-action="logout">Sign out</button></div>
     </section>
   </div>`;
+
   app.querySelector('[data-action="dashboard"]').addEventListener('click', showDashboard);
+  app.querySelector('[data-action="logout"]').addEventListener('click', signOut);
 }
 
 function renderLesson() {
-  const moduleIndex = lessonModules.findIndex(module => module.moduleId === state.activeModuleId) + 1;
+  const moduleIndex =
+    lessonModules.findIndex(module => module.moduleId === state.activeModuleId) + 1;
   const sections = lessonSections(moduleData);
   const activeSectionId = state.expandedSection || sections[0].sectionId;
-  const activeSection = sections.find(section => section.sectionId === activeSectionId) || sections[0];
-  const sectionIndex = sections.findIndex(section => section.sectionId === activeSection.sectionId);
-  const safeBody = activeSection.body.replace('The training tool does not automatically access or change your Gmail account.', '<span class="safety-note">The training tool does not automatically access or change your Gmail account.</span>').replace('Do not enter your email password or other private information into the training tool.', '<span class="safety-note">Do not enter your email password or other private information into the training tool.</span>');
-  const structuredContent = moduleData.moduleId === 'm03-mentor-expectations'
-    ? mentorExpectationsSection(activeSection.sectionId)
-    : moduleData.moduleId === 'm01-email-signature'
-      ? emailSignatureSection(activeSection.sectionId)
-      : moduleData.moduleId === 'm02-google-voice-setup'
-        ? googleVoiceSection(activeSection.sectionId)
-        : null;
-  const quizUnlockNotice = activeSection.heading.trim().toLowerCase() === 'welcome to the lesson'
-    ? '<aside class="lesson-quiz-note"><strong>How to unlock the quiz</strong><p>Complete every step in the Practice task checklist. Once all steps are checked, the Quiz tab and quiz button will unlock for this lesson.</p></aside>'
-    : '';
+  const activeSection =
+    sections.find(section => section.sectionId === activeSectionId) || sections[0];
+  const sectionIndex = sections.findIndex(
+    section => section.sectionId === activeSection.sectionId
+  );
+
+  const safeBody = activeSection.body
+    .replace(
+      'The training tool does not automatically access or change your Gmail account.',
+      '<span class="safety-note">The training tool does not automatically access or change your Gmail account.</span>'
+    )
+    .replace(
+      'Do not enter your email password or other private information into the training tool.',
+      '<span class="safety-note">Do not enter your email password or other private information into the training tool.</span>'
+    );
+
+  const structuredContent =
+    moduleData.moduleId === 'm03-mentor-expectations'
+      ? mentorExpectationsSection(activeSection.sectionId)
+      : moduleData.moduleId === 'm01-email-signature'
+        ? emailSignatureSection(activeSection.sectionId, moduleData.resources || [])
+        : moduleData.moduleId === 'm02-google-voice-setup'
+          ? googleVoiceSection(activeSection.sectionId)
+          : null;
+
+  const quizUnlockNotice =
+    activeSection.heading.trim().toLowerCase() === 'welcome to the lesson'
+      ? '<aside class="lesson-quiz-note"><strong>How to unlock the quiz</strong><p>Complete every step in the Practice task checklist. Once all steps are checked, the Quiz tab and quiz button will unlock for this lesson.</p></aside>'
+      : '';
+
   const sectionsHtml = sections.map((section, index) => {
     const viewed = state.openedSections.has(section.sectionId);
     const selected = index === sectionIndex;
+
     return `<button class="lesson-step-button ${selected ? 'current' : ''} ${viewed ? 'viewed' : ''}" type="button" data-section="${section.sectionId}" ${selected ? 'aria-current="step"' : ''}>
       <span class="lesson-step-number">${viewed ? '✓' : index + 1}</span><span class="lesson-step-copy"><strong>${section.heading}</strong><small>${selected ? 'Current section' : viewed ? 'Viewed' : 'Upcoming'}</small></span>
     </button>`;
   }).join('');
+
   const checklist = practiceSteps(moduleData);
-  const viewedSections = sections.filter(section => state.openedSections.has(section.sectionId)).length;
+  const viewedSections = sections.filter(section =>
+    state.openedSections.has(section.sectionId)
+  ).length;
   const sectionPct = Math.round(((sectionIndex + 1) / sections.length) * 100);
+
   app.innerHTML = `<div class="page-wrap">
     <div class="lesson-header"><p class="eyebrow">Lesson</p><h1>${moduleData.title}</h1><p class="lead">Follow the lesson, complete the practice task, then check your understanding.</p></div>
     ${state.quizFinished ? `<section class="lesson-quiz-score" aria-label="Quiz score"><span>Quiz complete</span><strong>Score: ${state.correctAnswers.size} of ${moduleData.quizBank.length}</strong></section>` : ''}
@@ -382,86 +677,173 @@ function renderLesson() {
       </section>
     </div>
   </div>`;
-  app.querySelectorAll('[data-section]').forEach(button => button.addEventListener('click', () => toggleSection(button.dataset.section)));
+
+  app.querySelectorAll('[data-section]').forEach(button =>
+    button.addEventListener('click', () => toggleSection(button.dataset.section))
+  );
+
   const previous = app.querySelector('[data-action="previous"]');
-  if (previous) previous.addEventListener('click', () => toggleSection(sections[sectionIndex - 1].sectionId));
+  if (previous) {
+    previous.addEventListener('click', () =>
+      toggleSection(sections[sectionIndex - 1].sectionId)
+    );
+  }
+
   const next = app.querySelector('[data-action="next"]');
-  if (next) next.addEventListener('click', () => toggleSection(sections[sectionIndex + 1].sectionId));
+  if (next) {
+    next.addEventListener('click', () =>
+      toggleSection(sections[sectionIndex + 1].sectionId)
+    );
+  }
+
   const quizButton = app.querySelector('[data-action="quiz"]');
   if (quizButton) quizButton.addEventListener('click', () => showQuiz());
-  app.querySelectorAll('[data-task]').forEach(input => input.addEventListener('change', () => {
-    const id = Number(input.dataset.task);
-    input.checked ? state.checkedTasks.add(id) : state.checkedTasks.delete(id);
-    render();
-  }));
+
+  app.querySelectorAll('[data-task]').forEach(input =>
+    input.addEventListener('change', () => {
+      const id = Number(input.dataset.task);
+      input.checked ? state.checkedTasks.add(id) : state.checkedTasks.delete(id);
+      render();
+      persistActiveProgress();
+    })
+  );
 }
 
 function toggleSection(id) {
   state.openedSections.add(id);
   state.expandedSection = id;
   render();
+  persistActiveProgress();
 }
 
 function renderQuiz() {
   if (state.quizFinished) return renderQuizResults();
+
   const question = moduleData.quizBank[state.quizIndex];
   const totalQuestions = moduleData.quizBank.length;
   const questionPct = Math.round(((state.quizIndex + 1) / totalQuestions) * 100);
   const hasAnswered = state.answeredQuestions.has(question.questionId);
   const isCorrect = state.correctAnswers.has(question.questionId);
+
   app.innerHTML = `<div class="page-wrap quiz-page"><p class="eyebrow">Quiz · ${moduleData.title} · Question ${state.quizIndex + 1}</p><h1>Check your understanding</h1>
     <section class="quiz-progress-block"><div class="progress-top"><h2>Question progress</h2><span class="progress-value">${state.quizIndex + 1} of ${totalQuestions} questions</span></div><div class="progress-track" role="progressbar" aria-label="Question progress" aria-valuenow="${state.quizIndex + 1}" aria-valuemin="0" aria-valuemax="${totalQuestions}"><div class="progress-fill" style="width:${questionPct}%"></div></div></section>
     <section class="quiz-card"><h2>${question.prompt}</h2>
     <div class="answer-list">${question.options.map((option, index) => {
-      const correctOption = option === question.correctAnswer;
       const selected = state.selectedAnswer === index;
-      let resultClass = '';
-      if (hasAnswered && correctOption) resultClass = 'correct';
-      else if (hasAnswered && selected && !correctOption) resultClass = 'incorrect';
+      const resultClass =
+        hasAnswered && selected ? (isCorrect ? 'correct' : 'incorrect') : '';
+
       return `<button class="answer-option ${selected ? 'selected' : ''} ${resultClass}" type="button" data-answer="${index}" ${hasAnswered ? 'disabled' : ''}><span class="radio-mark" aria-hidden="true"></span><span>${option}</span></button>`;
     }).join('')}</div>
-    ${hasAnswered ? `<div class="feedback ${isCorrect ? 'good' : 'try-again'}" role="status">${isCorrect ? question.feedback.correct : question.feedback.incorrect}</div>` : ''}
+    ${hasAnswered ? `<div class="feedback ${isCorrect ? 'good' : 'try-again'}" role="status">${quizFeedbackByQuestion.get(question.questionId) || ''}</div>` : ''}
+    ${state.quizError ? `<div class="feedback try-again" role="alert">${state.quizError}</div>` : ''}
     <div class="quiz-actions"><button class="button" type="button" data-action="submit" ${state.selectedAnswer === null || hasAnswered ? 'disabled' : ''}>Submit answer</button>${hasAnswered ? `<button class="button" type="button" data-action="next">${state.quizIndex === moduleData.quizBank.length - 1 ? 'See results' : 'Next question'} →</button>` : ''}</div>
     </section></div>`;
-  app.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => { state.selectedAnswer = Number(button.dataset.answer); renderQuiz(); }));
+
+  app.querySelectorAll('[data-answer]').forEach(button =>
+    button.addEventListener('click', () => {
+      state.selectedAnswer = Number(button.dataset.answer);
+      state.quizError = '';
+      renderQuiz();
+    })
+  );
+
   const submit = app.querySelector('[data-action="submit"]');
   if (submit) submit.addEventListener('click', submitAnswer);
+
   const next = app.querySelector('[data-action="next"]');
   if (next) next.addEventListener('click', nextQuestion);
 }
 
-function submitAnswer() {
+async function submitAnswer() {
   const question = moduleData.quizBank[state.quizIndex];
+
   if (state.selectedAnswer === null) return;
-  state.answeredQuestions.add(question.questionId);
-  if (question.options[state.selectedAnswer] === question.correctAnswer) state.correctAnswers.add(question.questionId);
-  render();
+
+  state.quizError = '';
+
+  try {
+    const response = await fetch('/api/quiz-attempts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        questionId: question.questionId,
+        selectedAnswer: question.options[state.selectedAnswer]
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      state.quizError = result.error || 'The server could not check that answer.';
+      renderQuiz();
+      return;
+    }
+
+    state.answeredQuestions.add(question.questionId);
+
+    if (result.isCorrect) {
+      state.correctAnswers.add(question.questionId);
+    } else {
+      state.correctAnswers.delete(question.questionId);
+    }
+
+    quizFeedbackByQuestion.set(question.questionId, result.feedback);
+    render();
+  } catch (error) {
+    state.quizError = 'Could not reach the server. Check that it is running.';
+    renderQuiz();
+  }
 }
 
 function nextQuestion() {
+  state.quizError = '';
+
   if (state.quizIndex >= moduleData.quizBank.length - 1) {
     state.quizFinished = true;
   } else {
     state.quizIndex += 1;
     state.selectedAnswer = null;
   }
+
   render();
 }
 
 function renderQuizResults() {
   const score = state.correctAnswers.size;
   const total = moduleData.quizBank.length;
-  app.innerHTML = `<div class="page-wrap"><div class="lesson-toolbar"><button class="back-link" type="button" data-action="lesson">← Back to lesson</button><span class="lesson-count">QUIZ COMPLETE · ${moduleData.title}</span></div><p class="eyebrow">Nice work</p><h1>You finished the knowledge check.</h1><section class="quiz-card"><p class="results-score">${score} / ${total}</p><h2>${score === total ? 'You got every question right.' : 'You’ve completed all the questions.'}</h2><p class="results-summary">${score === total ? 'You’re ready to use what you learned.' : 'You can revisit the lesson sections and review the setup steps whenever you need to.'} Your result is part of this browser session only.</p><div class="quiz-actions"><button class="button secondary" type="button" data-action="retry">Try quiz again</button><button class="button" type="button" data-action="lesson">Return to lesson</button></div></section></div>`;
-  app.querySelectorAll('[data-action="lesson"]').forEach(button => button.addEventListener('click', () => showLesson()));
+
+  app.innerHTML = `<div class="page-wrap"><div class="lesson-toolbar"><button class="back-link" type="button" data-action="lesson">← Back to lesson</button><span class="lesson-count">QUIZ COMPLETE · ${moduleData.title}</span></div><p class="eyebrow">Nice work</p><h1>You finished the knowledge check.</h1><section class="quiz-card"><p class="results-score">${score} / ${total}</p><h2>${score === total ? 'You got every question right.' : 'You’ve completed all the questions.'}</h2><p class="results-summary">${score === total ? 'You’re ready to use what you learned.' : 'You can revisit the lesson sections and review the setup steps whenever you need to.'} Your quiz attempts have been saved.</p><div class="quiz-actions"><button class="button secondary" type="button" data-action="retry">Try quiz again</button><button class="button" type="button" data-action="lesson">Return to lesson</button></div></section></div>`;
+
+  app.querySelectorAll('[data-action="lesson"]').forEach(button =>
+    button.addEventListener('click', () => showLesson())
+  );
+
   app.querySelector('[data-action="retry"]').addEventListener('click', () => {
-    state.quizIndex = 0; state.selectedAnswer = null; state.answeredQuestions.clear(); state.correctAnswers.clear(); state.quizFinished = false; state.view = 'quiz'; render();
+    state.quizIndex = 0;
+    state.selectedAnswer = null;
+    state.answeredQuestions.clear();
+    state.correctAnswers.clear();
+    state.quizFinished = false;
+    state.quizError = '';
+
+    moduleData.quizBank.forEach(question => {
+      quizFeedbackByQuestion.delete(question.questionId);
+    });
+
+    state.view = 'quiz';
+    render();
   });
 }
 
-navButtons.forEach(button => button.addEventListener('click', () => {
-  if (button.dataset.view === 'dashboard') showDashboard();
-  if (button.dataset.view === 'lesson') showLesson();
-  if (button.dataset.view === 'quiz') showQuiz();
-}));
+navButtons.forEach(button =>
+  button.addEventListener('click', () => {
+    if (button.dataset.view === 'dashboard') showDashboard();
+    if (button.dataset.view === 'lesson') showLesson();
+    if (button.dataset.view === 'quiz') showQuiz();
+  })
+);
+
 document.querySelector('.avatar').addEventListener('click', showProfile);
-loadModules();
+
+renderLogin();
