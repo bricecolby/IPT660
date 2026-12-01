@@ -2,7 +2,7 @@
   'use strict';
 
   const data = window.LMS_DATA;
-  if (!data || !data.module || !data.mockInterview || !data.reflection || !data.rubric) {
+  if (!data || !data.module || !data.mockInterview || !data.reflection || !data.rubric || !data.resources) {
     document.getElementById('content').innerHTML = '<div class="empty-state">The course content could not be loaded. Rebuild this preview from the project JSON files.</div>';
     return;
   }
@@ -11,6 +11,7 @@
   const scenarios = data.mockInterview.activity.scenarios;
   const reflection = data.reflection.activity;
   const rubric = data.rubric.feedback_rubric;
+  const jobResources = data.resources.resources || [];
   const content = document.getElementById('content');
   const nav = document.getElementById('course-nav');
   const crumb = document.getElementById('current-crumb');
@@ -18,9 +19,9 @@
   const scrim = document.getElementById('scrim');
   const state = {
     scenarioIndex: 0,
-    answers: Object.create(null),
     ratings: Object.create(null),
     rubricOpen: Object.create(null),
+    recordings: Object.create(null),
     reflections: Object.create(null),
     reflectionComplete: false
   };
@@ -37,13 +38,15 @@
     completedLessons: new Set(),
     completedActivities: new Set(),
     attemptedQuestions: new Set(),
-    responseRevisions: 0,
+    recordingRetakes: 0,
     feedbackViews: 0,
     resourcesViewed: 0,
     timeSpentMs: Object.create(null)
   };
   state.metrics = metrics;
-  state.answerBaselines = Object.create(null);
+  let mediaRecorder = null;
+  let activeStream = null;
+  let activeScenarioId = null;
   state.selectedTopic = course.work_authorization_topics?.[0]?.id || '';
   state.resourcesOpen = false;
   let trackedPage = null;
@@ -122,7 +125,7 @@
           <p class="eyebrow">${escapeHtml(course.title)}</p>
           <h1>Show up ready for your next interview.</h1>
           <p class="lede">${escapeHtml(course.summary)}</p>
-          <div class="hero-meta"><span class="pill">Self-paced learning</span><span class="pill">5 practice questions</span><span class="pill">No recording required</span></div>
+          <div class="hero-meta"><span class="pill">Self-paced learning</span><span class="pill">5 practice questions</span><span class="pill">Video practice and playback</span></div>
           <a class="primary-btn" href="#interview-preparation">Start learning <span aria-hidden="true">→</span></a>
         </div>
       </section>
@@ -130,7 +133,7 @@
       <section class="objective-grid" aria-label="Learning objectives">${objectives}</section>
       <section class="home-bottom">
         <article class="info-card"><h3>A practical path from prep to practice</h3>
-          <ul><li>Review interview expectations and professional communication.</li><li>Practice answers to common and behavioral questions.</li><li>Use a checklist to assess your own responses.</li><li>Reflect on what to practice before your next interview.</li></ul>
+          <ul><li>Review interview expectations and professional communication.</li><li>Record answers to common and behavioral questions.</li><li>Play back your video and use a checklist to assess your response.</li><li>Reflect on what to practice before your next interview.</li></ul>
         </article>
         <article class="info-card"><h3>A note about work authorization</h3>
           <p>This module offers practice in communicating professionally. It does not provide immigration or legal advice.</p>
@@ -169,6 +172,7 @@
     if (!selected) return renderLesson('work-authorization');
     const topicButtons = topics.map((topic) => `<button class="topic-button ${topic.id === selected.id ? 'is-selected' : ''}" type="button" data-topic="${escapeHtml(topic.id)}" aria-pressed="${topic.id === selected.id}">${escapeHtml(topic.title)}</button>`).join('');
     const advice = selected.guidance.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+    const filteredResources = jobResources.filter((item) => item.topics.includes(selected.id));
     return `<section class="lesson-intro"><p class="eyebrow">Interview Ready • Focus lesson</p><h1>Work authorization & sponsorship</h1>
       <p class="lede">Practice clear, accurate ways to discuss work authorization and your value to an employer. You do not need to select or disclose a specific visa category here.</p></section>
       <section class="topic-picker"><p class="question-label">Choose a conversation topic</p><div class="topic-buttons" role="group" aria-label="Sponsorship conversation topics">${topicButtons}</div></section>
@@ -181,6 +185,9 @@
       <section class="info-card sponsorship-context"><h3>How sponsorship may relate to a hiring decision</h3><p>Employers make decisions based on role needs, candidate qualifications, internal policies, and applicable processes. You can make your case by connecting your skills and experience to the job. Sponsorship processes, costs, timelines, and requirements vary, so avoid promising outcomes or giving legal explanations.</p></section>
       <section class="resource-section"><button class="secondary-btn" type="button" data-action="toggle-resources">${state.resourcesOpen ? 'Hide guidance resources' : 'Where can I get reliable guidance?'} <span aria-hidden="true">${state.resourcesOpen ? '−' : '+'}</span></button>
         ${state.resourcesOpen ? `<div class="resource-grid"><article class="resource-card"><span class="resource-index">01</span><h3>Campus international student office</h3><p>Ask about your individual status, authorization, and timing. Use the office's official contact or appointment process.</p></article><article class="resource-card"><span class="resource-index">02</span><h3>Campus career services</h3><p>Practice explaining your qualifications, researching an employer, and preparing concise answers.</p></article><article class="resource-card"><span class="resource-index">03</span><h3>Employer recruiting or HR contact</h3><p>Ask about the employer's own process and role requirements. Processes differ by employer and position.</p></article></div>` : ''}
+      </section>
+      <section class="resource-section" aria-labelledby="job-resource-heading"><div class="section-heading"><h2 id="job-resource-heading">Job-search resources</h2><p>Suggestions related to “${escapeHtml(selected.title)}”</p></div>
+        ${filteredResources.length ? `<div class="resource-grid">${filteredResources.map((item, index) => `<article class="resource-card"><span class="resource-index">${escapeHtml(item.type)}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><button class="text-btn" type="button" data-action="resource-viewed" data-resource="${escapeHtml(item.id)}">Mark as reviewed</button></article>`).join('')}</div>` : '<div class="empty-state">No sample resources match this topic yet.</div>'}
       </section>
       <div class="notice privacy-caution">For your privacy, do not type passport numbers, visa numbers, or other sensitive identifiers into these practice activities. Your selections and responses are held only in this page session.</div>
       <div class="section-heading lesson-actions"><button class="secondary-btn" type="button" data-action="complete-lesson" data-page="work-authorization" ${metrics.completedLessons.has('work-authorization') ? 'disabled' : ''}>${metrics.completedLessons.has('work-authorization') ? 'Lesson completed ✓' : 'Mark lesson complete'}</button><a class="primary-btn" href="#professional-communication">Continue <span aria-hidden="true">→</span></a></div>`;
@@ -196,7 +203,7 @@
     const needsPractice = new Map();
     Object.values(state.ratings).forEach((ratings) => {
       checklist.forEach((item) => {
-        if (ratings[item.id] && Number(ratings[item.id]) <= 2) needsPractice.set(item.id, item.label);
+        if (ratings[item.id] && Number(ratings[item.id]) <= 3) needsPractice.set(item.id, item.label);
       });
     });
     const progressItems = [
@@ -215,13 +222,13 @@
     const timePages = ['interview-preparation', 'interview-question-basics', 'work-authorization', 'professional-communication', 'mock-interview', 'reflection'];
     const timeLabels = new Map(lessonPages.concat([{ id: 'mock-interview', title: 'Mock Interview' }, { id: 'reflection', title: 'Reflection' }]).map((item) => [item.id, item.title]));
     const timeRows = timePages.map((id) => `<div class="time-row"><span>${escapeHtml(timeLabels.get(id) || id)}</span><strong>${formatDuration(secondsOnPage(id))}</strong></div>`).join('');
-    return `<section class="lesson-intro dashboard-heading"><p class="eyebrow">Private session overview</p><h1>Your progress this session</h1><p class="lede">This dashboard summarizes activity in the current browser session only. Refreshing or closing the page clears progress, metrics, and typed responses.</p></section>
+    return `<section class="lesson-intro dashboard-heading"><p class="eyebrow">Private session overview</p><h1>Your progress this session</h1><p class="lede">This dashboard summarizes your activity in the current browser session. Signed-in accounts also save ratings and recordings.</p></section>
       <section class="dashboard-progress"><div class="dashboard-progress-copy"><div><span class="eyebrow">Course completion</span><strong>${percent}%</strong></div><p>${completedCount()} of ${total} lessons, activities, and resource steps complete</p></div><div class="progress-track"><span style="width:${percent}%"></span></div></section>
       <section class="metric-grid" aria-label="Session summary">
         <article class="metric-card"><span class="metric-icon blue">▤</span><small>Questions practiced</small><strong>${attempted} <em>of ${scenarios.length}</em></strong></article>
         <article class="metric-card"><span class="metric-icon green">✓</span><small>Activities completed</small><strong>${completedActivities} <em>of 2</em></strong></article>
         <article class="metric-card"><span class="metric-icon gold">◷</span><small>Page visits</small><strong>${pageViewCount}</strong></article>
-        <article class="metric-card"><span class="metric-icon purple">↻</span><small>Answer revisions</small><strong>${metrics.responseRevisions}</strong></article>
+        <article class="metric-card"><span class="metric-icon purple">↻</span><small>Video retakes</small><strong>${metrics.recordingRetakes}</strong></article>
       </section>
       <section class="dashboard-columns"><article class="dashboard-panel"><div class="panel-heading"><div><p class="eyebrow">Learning path</p><h2>Completed and remaining</h2></div><span class="panel-count">${completedCount()} / ${total}</span></div><div class="progress-list">${rows}</div></article>
         <div class="dashboard-side"><article class="dashboard-panel"><div class="panel-heading"><div><p class="eyebrow">Practice insights</p><h2>Areas to revisit</h2></div></div>${weakAreas}</article>
@@ -232,7 +239,7 @@
             <div class="session-metric-line"><span>Current session only</span><strong>On</strong></div>
           </article></div></section>
       <section class="dashboard-panel time-panel"><div class="panel-heading"><div><p class="eyebrow">Time in this session</p><h2>Time on learning activities</h2></div></div><div class="time-grid">${timeRows}</div></section>
-      <p class="privacy-note">Your answers and session metrics are processed locally in this page. They are not sent to a server or written to long-term storage.</p>`;
+      <p class="privacy-note">${window.INTERVIEW_READY_SIGNED_IN ? 'Your account saves ratings and recordings. Reflection answers and session metrics stay in this page session.' : 'Guest recordings, reflections, and session metrics stay in this page session.'}</p>`;
   }
 
   function nextPage(id) {
@@ -249,25 +256,15 @@
   }
 
   function feedbackDetails(scenario, ratings, score) {
-    const text = String(state.answers[scenario.id] || '').trim();
-    const words = text.match(/\b[\w'-]+\b/g) || [];
-    const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
-    const highRatings = rubric.checklist_items.filter((item) => Number(ratings[item.id]) === 3).map((item) => item.label.replace(/[.]$/, ''));
-    const revisitRatings = rubric.checklist_items.filter((item) => Number(ratings[item.id]) <= 2);
+    const highRatings = rubric.checklist_items.filter((item) => Number(ratings[item.id]) >= 4).map((item) => item.label.replace(/[.]$/, ''));
+    const revisitRatings = rubric.checklist_items.filter((item) => Number(ratings[item.id]) <= 3);
     const suggestions = [];
-    const signals = data.rubric.feedback_rubric.practice_feedback?.star_step_signals;
-    if (scenario.skill_focus.includes('STAR method') && signals) {
-      const lower = text.toLowerCase();
-      const missingSteps = Object.entries(signals).filter(([, cues]) => !cues.some((cue) => lower.includes(cue.toLowerCase()))).map(([step]) => step);
-      if (text && missingSteps.length) suggestions.push(`Quick STAR cue check: consider whether your response makes ${missingSteps.join(', ')} clear. This checks for a few wording cues and may miss equivalent phrasing.`);
-      else if (text) suggestions.push('Your response contains cues for all four STAR steps. Review that the story flows clearly from context to result.');
-    }
-    const recommendedSentences = Number(data.mockInterview.activity.learner_input.minimum_recommended_sentences || 4);
-    if (text && sentences.length < recommendedSentences) suggestions.push(`The activity recommends about ${recommendedSentences} sentences. Consider adding enough detail to show the context, what you did, and what happened.`);
+    if (scenario.skill_focus.includes('STAR method')) suggestions.push('In your playback, check that you explain the situation, your responsibility, the actions you took, and the result.');
     if (revisitRatings.length) suggestions.push(`You marked these areas as still developing: ${revisitRatings.map((item) => `${item.label.replace(/[.]$/, '')} — ${item.description}`).join('; ')}.`);
-    if (!revisitRatings.length && highRatings.length) suggestions.push('You rated each checklist area Strong. Keep practicing aloud so the response sounds natural.');
-    if (!text) suggestions.push('Add a draft answer to get a more useful practice review.');
-    return { score, words: words.length, strengths: highRatings, suggestions };
+    if (!revisitRatings.length && highRatings.length) suggestions.push('You rated every criterion 4 or 5. Keep practicing aloud so the response sounds natural.');
+    if (!state.recordings[scenario.id]) suggestions.push('Record and play back your answer before completing the self-assessment.');
+    else suggestions.push('Your video is available for playback in this session. Review it as you consider each rating.');
+    return { score, strengths: highRatings, suggestions };
   }
 
   function renderRubric(scenario) {
@@ -279,7 +276,7 @@
     const isComplete = selected.length === rubric.checklist_items.length;
     const feedback = isComplete ? feedbackDetails(scenario, ratings, total) : null;
     return `<section class="rubric-panel ${open ? 'is-open' : ''}" id="rubric-panel" aria-label="Self-assessment checklist">
-      <h3>${escapeHtml(rubric.title)}</h3><p class="rubric-intro">Rate your answer against each item. This is for your own practice; it is not an automated evaluation.</p>
+      <h3>Self-assessment after playback</h3><p class="rubric-intro">Watch your recording, then rate each criterion from 1 (Needs Practice) to 5 (Excellent). The app does not analyze your video or audio.</p>
       <div class="rubric-list">${rubric.checklist_items.map((item) => {
         const currentRating = String(ratings[item.id] || '');
         const options = rubric.rating_scale.map((scale) => `<option value="${scale.value}" ${currentRating === String(scale.value) ? 'selected' : ''}>${scale.value} — ${escapeHtml(scale.label)}</option>`).join('');
@@ -287,8 +284,26 @@
           <select id="rate-${escapeHtml(scenarioId)}-${escapeHtml(item.id)}" data-rating="${escapeHtml(item.id)}" aria-label="Rate: ${escapeHtml(item.label)}"><option value="">Choose a rating</option>${options}</select></div>`;
       }).join('')}
       </div>
-      <div class="score-result ${isComplete ? 'is-visible' : ''}" aria-live="polite">${isComplete ? `<strong>Your self-check: ${total} / 21</strong><p>${escapeHtml(scoreMessage(total))}</p><p class="feedback-meta">Your draft contains ${feedback.words} words.</p>${feedback.strengths.length ? `<div class="feedback-list"><b>Strengths you identified</b><ul>${feedback.strengths.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>` : ''}<div class="feedback-list"><b>Suggestions to consider</b><ul>${feedback.suggestions.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div><p class="feedback-disclaimer">${escapeHtml(data.rubric.feedback_rubric.practice_feedback.disclaimer)}</p>` : 'Choose a rating for each item to see your self-assessment feedback.'}</div>
+      <div class="score-result ${isComplete ? 'is-visible' : ''}" aria-live="polite">${isComplete ? `<strong>Your self-check: ${total} / ${rubric.checklist_items.length * Math.max(...rubric.rating_scale.map(level => level.value))}</strong><p>${escapeHtml(scoreMessage(total))}</p>${feedback.strengths.length ? `<div class="feedback-list"><b>Strengths you identified</b><ul>${feedback.strengths.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>` : ''}<div class="feedback-list"><b>Suggestions to consider</b><ul>${feedback.suggestions.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div><p class="feedback-disclaimer">${escapeHtml(data.rubric.feedback_rubric.practice_feedback.disclaimer)}</p>` : 'Choose a rating for each item to see your self-assessment feedback.'}</div>
     </section>`;
+  }
+
+  function grandTotal() {
+    const values = scenarios.flatMap(scenario =>
+      rubric.checklist_items.map(item => state.ratings[scenario.id]?.[item.id])
+    ).filter(value => value != null);
+    const count = scenarios.length * rubric.checklist_items.length;
+    const max = rubric.checklist_items.length * Math.max(...rubric.rating_scale.map(level => level.value));
+    const cutoff = Math.ceil(max * 0.8);
+    const points = values.reduce((sum, value) => sum + Number(value), 0) / scenarios.length;
+    const complete = values.length === count;
+    const verdict = points >= cutoff
+      ? 'Satisfactory. Carry the strengths you identified into your next interview.'
+      : 'Redo the mock interview. Practice your lowest-rated criterion, then record and rate your answers again.';
+    return `<h2>Overall mock interview score</h2>
+      ${complete ? `<p><strong>Final score: ${points} / ${max}</strong></p>` : ''}
+      <p>${complete ? verdict : `${values.length} of ${count} ratings complete. Rate every question to see your final result.`}</p>
+      <small>Your final score is the average of all ${scenarios.length} question scores. A score of ${cutoff} out of ${max} (80%) or higher is satisfactory.</small>`;
   }
 
   function renderMockInterview() {
@@ -297,18 +312,25 @@
     const progress = scenarios.map((item, i) => `<span class="scenario-dot ${i === state.scenarioIndex ? 'active' : i < state.scenarioIndex ? 'done' : ''}" aria-hidden="true"></span>`).join('');
     const tips = (scenario.response_tips || []).map((tip) => `<li>${escapeHtml(tip)}</li>`).join('');
     const note = scenario.important_note ? `<div class="notice">${escapeHtml(scenario.important_note)}</div>` : '';
+    const recordingUrl = state.recordings[scenario.id];
+    const isRecording = Boolean(mediaRecorder && mediaRecorder.state === 'recording' && activeScenarioId === scenario.id);
     return `<section class="activity-header"><div><p class="eyebrow">Practice activity</p><h1>Mock interview</h1><p class="lede">${escapeHtml(data.mockInterview.activity.instructions)}</p></div><span class="counter">Question ${state.scenarioIndex + 1} of ${scenarios.length} • ${metrics.attemptedQuestions.size} tried</span></section>
       <div class="scenario-progress" aria-label="Question ${state.scenarioIndex + 1} of ${scenarios.length}">${progress}</div>
       <article class="scenario-card"><p class="eyebrow">${escapeHtml(scenario.title)}</p><p class="scenario-context">${escapeHtml(scenario.context)}</p>
         <p class="question-label">Interview question</p><h2 class="scenario-question">${escapeHtml(scenario.question)}</h2>
         <div class="tips"><h3>Tips for your response</h3><ul>${tips}</ul></div>${note}
-        <label class="answer-label" for="answer-box">Draft your answer</label>
-        <textarea class="answer-area" id="answer-box" placeholder="${escapeHtml(data.mockInterview.activity.learner_input.placeholder)}">${escapeHtml(state.answers[scenario.id] || '')}</textarea>
-        <p class="field-hint">Your answer is only held temporarily in this page. Refreshing or closing the tab clears it.</p>
+        <section class="recording-panel" aria-label="Video answer recording">
+          <div class="recording-heading"><div><h3>Record your answer</h3><p>Use your camera and microphone to practice speaking naturally.</p></div><span class="recording-indicator ${isRecording ? 'is-recording' : ''}" aria-live="polite">${isRecording ? 'Recording' : recordingUrl ? 'Ready to play' : 'Not recording'}</span></div>
+          <video class="practice-video" id="practice-video" ${recordingUrl ? `src="${escapeHtml(recordingUrl)}" controls` : 'playsinline'} ${isRecording ? 'autoplay muted' : ''} aria-label="${recordingUrl ? 'Recorded interview answer playback' : 'Camera preview and recorded answer playback'}"></video>
+          <p class="recording-status field-hint" id="recording-status" role="status">${isRecording ? 'Recording is in progress. Select Stop recording when you are finished.' : recordingUrl ? 'Recording finished. Select Play to review your answer.' : 'Select Start recording to grant camera and microphone access and begin.'}</p>
+          <div class="recording-controls">${isRecording ? '<button class="secondary-btn" type="button" data-action="stop-recording">Stop recording</button>' : `<button class="primary-btn" type="button" data-action="start-recording">${recordingUrl ? 'Record again' : 'Start recording'}</button>`}</div>
+          <p class="field-hint">${window.INTERVIEW_READY_SIGNED_IN ? 'Finished recordings are saved to your account.' : 'Guest recordings stay in this page session and clear when you refresh or close it.'} Camera and microphone access require your permission and a secure page (HTTPS or localhost).</p>
+        </section>
         <div class="scenario-actions"><button class="text-btn" type="button" data-action="toggle-rubric">${state.rubricOpen[scenario.id] ? 'Hide self-assessment' : 'Review with self-assessment'} <span aria-hidden="true">↗</span></button>
           <div class="button-row"><button class="secondary-btn" type="button" data-action="previous-scenario" ${state.scenarioIndex === 0 ? 'disabled' : ''}>← Previous</button>
             ${state.scenarioIndex < scenarios.length - 1 ? '<button class="primary-btn" type="button" data-action="next-scenario">Next question →</button>' : '<button class="primary-btn" type="button" data-action="go-reflection">Finish practice →</button>'}</div></div>
-        ${renderRubric(scenario)}</article>`;
+        ${renderRubric(scenario)}</article>
+        <section id="grand-total" class="dashboard-panel time-panel" aria-live="polite">${grandTotal()}</section>`;
   }
 
   function renderReflection() {
@@ -338,23 +360,79 @@
     document.getElementById('menu-toggle').setAttribute('aria-expanded', 'false');
   }
 
-  content.addEventListener('input', (event) => {
-    if (event.target.id === 'answer-box') {
-      const scenario = scenarios[state.scenarioIndex];
-      state.answers[scenario.id] = event.target.value;
-      if (event.target.value.trim()) metrics.attemptedQuestions.add(scenario.id);
-    }
-    if (event.target.matches('[data-reflection]')) state.reflections[event.target.dataset.reflection] = event.target.value;
-  });
+  function releaseCamera() {
+    if (activeStream) activeStream.getTracks().forEach((track) => track.stop());
+    activeStream = null;
+  }
 
-  content.addEventListener('change', (event) => {
-    if (event.target.id === 'answer-box') {
-      const scenarioId = scenarios[state.scenarioIndex].id;
-      const value = event.target.value;
-      const baseline = state.answerBaselines[scenarioId];
-      if (baseline !== undefined && baseline !== value) metrics.responseRevisions += 1;
-      state.answerBaselines[scenarioId] = value;
+  async function startVideoRecording() {
+    const status = document.getElementById('recording-status');
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      status.textContent = 'Video recording is not supported in this browser. Try a current version of Chrome, Edge, or Firefox.';
+      return;
     }
+    status.textContent = 'Requesting camera and microphone access…';
+    try {
+      const scenarioId = scenarios[state.scenarioIndex].id;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      if (pageId() !== 'mock-interview' || scenarios[state.scenarioIndex].id !== scenarioId) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      activeStream = stream;
+      activeScenarioId = scenarioId;
+      const chunks = [];
+      const recorder = new MediaRecorder(stream);
+      mediaRecorder = recorder;
+      recorder.addEventListener('dataavailable', (event) => {
+        if (event.data && event.data.size > 0) chunks.push(event.data);
+      });
+      recorder.addEventListener('stop', () => {
+        if (chunks.length) {
+          const previousUrl = state.recordings[scenarioId];
+          if (previousUrl) {
+            URL.revokeObjectURL(previousUrl);
+            metrics.recordingRetakes += 1;
+          }
+          const recording = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+          state.recordings[scenarioId] = URL.createObjectURL(recording);
+          metrics.attemptedQuestions.add(scenarioId);
+          window.dispatchEvent(new CustomEvent('interview-video-recorded', { detail: { scenarioId, recording } }));
+        }
+        stream.getTracks().forEach((track) => track.stop());
+        if (activeStream === stream) activeStream = null;
+        if (mediaRecorder === recorder) mediaRecorder = null;
+        if (activeScenarioId === scenarioId) activeScenarioId = null;
+        if (pageId() === 'mock-interview') render();
+      }, { once: true });
+      recorder.start();
+      metrics.attemptedQuestions.add(scenarioId);
+      render();
+      const preview = document.getElementById('practice-video');
+      if (preview) {
+        preview.srcObject = stream;
+        preview.play().catch(() => {});
+      }
+    } catch (error) {
+      releaseCamera();
+      mediaRecorder = null;
+      activeScenarioId = null;
+      const message = error.name === 'NotAllowedError'
+        ? 'Camera or microphone access was not allowed. Update your browser permission for this page and try again.'
+        : error.name === 'NotFoundError'
+          ? 'No camera or microphone was found. Connect a device and try again.'
+          : 'The recording could not start. Check your camera and microphone, then try again.';
+      const currentStatus = document.getElementById('recording-status');
+      if (currentStatus) currentStatus.textContent = message;
+    }
+  }
+
+  function stopVideoRecording() {
+    if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+  }
+
+  content.addEventListener('input', (event) => {
+    if (event.target.matches('[data-reflection]')) state.reflections[event.target.dataset.reflection] = event.target.value;
   });
 
   content.addEventListener('change', (event) => {
@@ -364,6 +442,8 @@
       const wasComplete = rubric.checklist_items.every((item) => values[item.id] != null);
       if (event.target.value === '') delete values[event.target.dataset.rating];
       else values[event.target.dataset.rating] = event.target.value;
+      window.dispatchEvent(new CustomEvent('interview-rating-change', { detail: { scenarioId, ratings: { ...values } } }));
+      document.getElementById('grand-total').innerHTML = grandTotal();
       const isComplete = rubric.checklist_items.every((item) => values[item.id] != null);
       if (!wasComplete && isComplete && state.rubricOpen[scenarioId]) metrics.feedbackViews += 1;
       const panel = document.getElementById('rubric-panel');
@@ -389,7 +469,11 @@
     const actionButton = event.target.closest('[data-action]');
     if (!actionButton) return;
     const action = actionButton.dataset.action;
-    if (action === 'toggle-rubric') {
+    if (action === 'start-recording') {
+      startVideoRecording();
+    } else if (action === 'stop-recording') {
+      stopVideoRecording();
+    } else if (action === 'toggle-rubric') {
       const id = scenarios[state.scenarioIndex].id;
       state.rubricOpen[id] = !state.rubricOpen[id];
       const allRated = rubric.checklist_items.every((item) => state.ratings[id]?.[item.id] != null);
@@ -404,12 +488,19 @@
       state.resourcesOpen = !state.resourcesOpen;
       if (state.resourcesOpen) metrics.resourcesViewed += 1;
       render();
+    } else if (action === 'resource-viewed') {
+      metrics.resourcesViewed += 1;
+      metrics.viewedResources = metrics.viewedResources || new Set();
+      metrics.viewedResources.add(actionButton.dataset.resource);
+      render();
     } else if (action === 'open-question') {
       state.scenarioIndex = Number(actionButton.dataset.index) || 0;
       window.location.hash = 'mock-interview';
     } else if (action === 'previous-scenario') {
+      stopVideoRecording();
       state.scenarioIndex = Math.max(0, state.scenarioIndex - 1); render();
     } else if (action === 'next-scenario') {
+      stopVideoRecording();
       state.scenarioIndex = Math.min(scenarios.length - 1, state.scenarioIndex + 1); render();
       content.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (action === 'go-reflection') {
@@ -434,7 +525,12 @@
     document.getElementById('menu-toggle').setAttribute('aria-expanded', String(open));
   });
   scrim.addEventListener('click', closeMenu);
+  document.getElementById('reset-session').addEventListener('click', () => {
+    window.location.hash = 'home';
+    window.location.reload();
+  });
   window.addEventListener('hashchange', () => {
+    if (pageId() !== 'mock-interview' && mediaRecorder?.state === 'recording') stopVideoRecording();
     flushPageTime();
     const next = pageId();
     trackPageEntry(next);
@@ -442,9 +538,32 @@
     window.scrollTo(0, 0);
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) flushPageTime();
+    if (document.hidden) {
+      flushPageTime();
+      stopVideoRecording();
+    }
     else pageEnteredAt = performance.now();
   });
+  window.addEventListener('pagehide', () => {
+    stopVideoRecording();
+    releaseCamera();
+    Object.values(state.recordings).forEach((url) => URL.revokeObjectURL(url));
+  });
+  window.interviewReady = {
+    loadSavedData(saved) {
+      Object.values(state.recordings).forEach(url => URL.revokeObjectURL(url));
+      state.ratings = Object.assign(Object.create(null), saved.ratings || {});
+      state.recordings = Object.assign(Object.create(null), saved.recordings || {});
+      Object.keys(state.recordings).forEach(id => metrics.attemptedQuestions.add(id));
+      render();
+    },
+    clearSavedData() {
+      Object.values(state.recordings).forEach(url => URL.revokeObjectURL(url));
+      state.ratings = Object.create(null);
+      state.recordings = Object.create(null);
+      render();
+    }
+  };
   trackPageEntry(pageId());
   render();
 })();

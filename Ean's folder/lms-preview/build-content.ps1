@@ -6,6 +6,7 @@ $payload = [ordered]@{
     mockInterview = Get-Content -LiteralPath (Join-Path $sourceFolder 'mock_interview_activity.json') -Raw | ConvertFrom-Json
     reflection = Get-Content -LiteralPath (Join-Path $sourceFolder 'reflection_activity.json') -Raw | ConvertFrom-Json
     rubric = Get-Content -LiteralPath (Join-Path $sourceFolder 'feedback_rubric.json') -Raw | ConvertFrom-Json
+    resources = Get-Content -LiteralPath (Join-Path $sourceFolder 'job_search_resources.json') -Raw | ConvertFrom-Json
 }
 
 $json = ConvertTo-Json -InputObject $payload -Depth 100 -Compress

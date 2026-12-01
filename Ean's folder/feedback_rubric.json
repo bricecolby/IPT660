@@ -2,12 +2,12 @@
   "feedback_rubric": {
     "id": "mock-interview-self-assessment-rubric",
     "title": "Mock Interview Response Checklist",
-    "purpose": "Help learners evaluate their own interview responses with a transparent rubric and simple local practice cues.",
+    "purpose": "Help learners evaluate their recorded interview responses with a transparent self-assessment rubric.",
     "rating_scale": [
       {
-        "value": 3,
-        "label": "Strong",
-        "description": "The response clearly meets this criterion."
+        "value": 1,
+        "label": "Needs Practice",
+        "description": "The response does not yet meet this criterion."
       },
       {
         "value": 2,
@@ -15,9 +15,19 @@
         "description": "The response partly meets this criterion but could be clearer or more specific."
       },
       {
-        "value": 1,
-        "label": "Needs Practice",
-        "description": "The response does not yet meet this criterion."
+        "value": 3,
+        "label": "Competent",
+        "description": "The response generally meets this criterion but could be more consistent."
+      },
+      {
+        "value": 4,
+        "label": "Strong",
+        "description": "The response clearly meets this criterion."
+      },
+      {
+        "value": 5,
+        "label": "Excellent",
+        "description": "The response meets this criterion consistently throughout the answer."
       }
     ],
     "checklist_items": [
@@ -59,16 +69,16 @@
     ],
     "feedback_messages": [
       {
-        "score_range": "18-21",
-        "message": "Your response is strong. Continue practicing so your answer feels natural and confident."
+        "score_range": "28-35",
+        "message": "Your self-assessment suggests strong preparation. Continue practicing so your answer feels natural and confident."
       },
       {
-        "score_range": "13-17",
-        "message": "Your response is developing well. Choose one area to strengthen, such as adding a specific example or explaining the result more clearly."
+        "score_range": "21-27",
+        "message": "Your self-assessment suggests your response is developing well. Choose one area to strengthen, such as adding a specific example or explaining the result more clearly."
       },
       {
-        "score_range": "7-12",
-        "message": "Your response needs more practice. Try using the STAR method and focus on one clear example."
+        "score_range": "7-20",
+        "message": "Your self-assessment suggests another practice round may help. Try using the STAR method and focus on one clear example."
       }
     ],
     "best_practices": [
@@ -79,15 +89,8 @@
       "For visa or sponsorship questions, answer clearly and confirm details with a trusted campus or legal resource."
     ],
     "practice_feedback": {
-      "method": "local rubric reflection and basic text cues; no AI model or external service",
-      "disclaimer": "Practice hints are not a grade, employer assessment, legal review, or evaluation of immigration eligibility.",
-      "star_step_signals": {
-        "Situation": ["when", "during", "while", "on a project", "in my class", "at work"],
-        "Task": ["my goal", "my responsibility", "I was responsible", "I needed to", "the task was"],
-        "Action": ["I organized", "I created", "I led", "I researched", "I communicated", "I analyzed", "I coordinated", "I developed", "I proposed", "I worked"],
-        "Result": ["as a result", "the result", "the outcome", "we achieved", "I learned", "improved", "increased", "reduced", "completed"]
-      },
-      "completeness_hint": "The activity recommends at least four sentences so you have room for context, your actions, and an outcome or lesson."
+      "method": "learner self-rating; the app does not analyze recorded video or audio",
+      "disclaimer": "Self-assessment prompts are not a grade, employer assessment, legal review, or evaluation of immigration eligibility."
     }
   }
 }

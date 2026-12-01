@@ -3,11 +3,12 @@
     "id": "mock-interview-practice",
     "title": "Mock Interview Practice",
     "type": "scenario_based_practice",
-    "instructions": "Read each interview question and type a response as if you were speaking to an employer. After each response, use the checklist to review your answer and identify one improvement.",
+    "instructions": "Read each interview question and record yourself answering as if you were speaking to an employer. Play back your video, then use the self-assessment checklist to reflect on your answer and identify one improvement.",
     "learner_input": {
-      "format": "textarea",
-      "placeholder": "Type your interview response here.",
-      "minimum_recommended_sentences": 4
+      "format": "video_recording",
+      "capture": ["video", "audio"],
+      "storage": "in-memory current page session only",
+      "playback": "available after recording stops"
     },
     "scenarios": [
       {
