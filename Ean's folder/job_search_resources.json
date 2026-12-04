@@ -1,0 +1,25 @@
+{
+  "resources": [
+    {
+      "id": "campus-career-center",
+      "title": "Campus career center",
+      "description": "Ask about campus job boards, employer events, internship listings, résumé reviews, and interview practice. Confirm any work-authorization questions with your international student office.",
+      "topics": ["current-authorization", "future-sponsorship", "business-value"],
+      "type": "Campus resource"
+    },
+    {
+      "id": "employer-careers-page",
+      "title": "Employer careers pages",
+      "description": "Review each role's qualifications and application instructions. Check the employer's own language about work authorization and sponsorship; policies vary by role and may change.",
+      "topics": ["current-authorization", "future-sponsorship"],
+      "type": "Job-search strategy"
+    },
+    {
+      "id": "professional-networking",
+      "title": "Professional associations and alumni",
+      "description": "Explore industry associations, campus alumni networks, and career events to learn about roles and employer hiring processes. Do not rely on informal advice for individual immigration questions.",
+      "topics": ["business-value", "future-sponsorship"],
+      "type": "Networking resource"
+    }
+  ]
+}

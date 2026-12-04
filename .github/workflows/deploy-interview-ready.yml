@@ -1,0 +1,42 @@
+name: Deploy Interview Ready prototype
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Ean's folder/lms-preview/**"
+      - "Ean's folder/job_search_resources.json"
+      - "Ean's folder/module.json"
+      - "Ean's folder/mock_interview_activity.json"
+      - "Ean's folder/reflection_activity.json"
+      - "Ean's folder/feedback_rubric.json"
+      - ".github/workflows/deploy-interview-ready.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: interview-ready-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload static prototype
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "Ean's folder/lms-preview"
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
