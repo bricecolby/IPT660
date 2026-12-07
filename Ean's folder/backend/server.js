@@ -32,6 +32,58 @@ function respond(res, status, body, type = 'application/json; charset=utf-8') {
   res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
 }
 
+function streamVideo(req, res, video) {
+  const bytes = Buffer.from(video.bytes);
+  const headers = {
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'private, no-store',
+    'Content-Type': video.mime_type,
+    'X-Content-Type-Options': 'nosniff'
+  };
+  const range = req.headers.range;
+
+  if (!range) {
+    res.writeHead(200, { ...headers, 'Content-Length': bytes.length });
+    if (req.method === 'HEAD') return res.end();
+    return res.end(bytes);
+  }
+
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (!match || (!match[1] && !match[2])) {
+    res.writeHead(416, { ...headers, 'Content-Range': `bytes */${bytes.length}` });
+    return res.end();
+  }
+
+  let start;
+  let end;
+  if (!match[1]) {
+    const suffixLength = Number(match[2]);
+    if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) {
+      res.writeHead(416, { ...headers, 'Content-Range': `bytes */${bytes.length}` });
+      return res.end();
+    }
+    start = Math.max(0, bytes.length - suffixLength);
+    end = bytes.length - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] ? Number(match[2]) : bytes.length - 1;
+  }
+
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= bytes.length || end < start) {
+    res.writeHead(416, { ...headers, 'Content-Range': `bytes */${bytes.length}` });
+    return res.end();
+  }
+  end = Math.min(end, bytes.length - 1);
+  const chunk = bytes.subarray(start, end + 1);
+  res.writeHead(206, {
+    ...headers,
+    'Content-Length': chunk.length,
+    'Content-Range': `bytes ${start}-${end}/${bytes.length}`
+  });
+  if (req.method === 'HEAD') return res.end();
+  return res.end(chunk);
+}
+
 function fail(res, status, message) {
   respond(res, status, { error: message });
 }
@@ -162,10 +214,10 @@ const server = http.createServer(async (req, res) => {
     if (videoMatch) {
       const scenarioId = videoMatch[1];
       if (!scenarios.has(scenarioId)) return fail(res, 404, 'Question not found');
-      if (req.method === 'GET') {
+      if (req.method === 'GET' || req.method === 'HEAD') {
         const video = db.prepare('SELECT mime_type, bytes FROM videos WHERE user_id = ? AND scenario_id = ?').get(user.id, scenarioId);
         if (!video) return fail(res, 404, 'Recording not found');
-        return respond(res, 200, video.bytes, video.mime_type);
+        return streamVideo(req, res, video);
       }
       if (req.method === 'PUT') {
         const mime = String(req.headers['content-type'] || '').split(';')[0];

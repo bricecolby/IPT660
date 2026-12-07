@@ -69,11 +69,10 @@
 
   async function loadSavedData() {
     const state = await request('/api/state');
-    const recordings = {};
-    await Promise.all(state.videos.map(async id => {
-      const response = await fetch('/api/videos/' + encodeURIComponent(id), { credentials: 'same-origin' });
-      if (response.ok) recordings[id] = URL.createObjectURL(await response.blob());
-    }));
+    const recordings = Object.fromEntries(state.videos.map(id => [
+      id,
+      '/api/videos/' + encodeURIComponent(id)
+    ]));
     window.interviewReady.loadSavedData({ ratings: state.ratings, recordings });
   }
 

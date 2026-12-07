@@ -30,6 +30,9 @@
   const escapeHtml = (value) => String(value == null ? '' : value)
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const revokeTemporaryRecording = (url) => {
+    if (typeof url === 'string' && url.startsWith('blob:')) URL.revokeObjectURL(url);
+  };
   const lessonPages = course.pages.filter((page) => !['home', 'mock-interview', 'reflection'].includes(page.id));
   const activityIds = ['mock-interview', 'reflection'];
   const metrics = {
@@ -391,7 +394,7 @@
         if (chunks.length) {
           const previousUrl = state.recordings[scenarioId];
           if (previousUrl) {
-            URL.revokeObjectURL(previousUrl);
+            revokeTemporaryRecording(previousUrl);
             metrics.recordingRetakes += 1;
           }
           const recording = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
@@ -547,18 +550,18 @@
   window.addEventListener('pagehide', () => {
     stopVideoRecording();
     releaseCamera();
-    Object.values(state.recordings).forEach((url) => URL.revokeObjectURL(url));
+    Object.values(state.recordings).forEach(revokeTemporaryRecording);
   });
   window.interviewReady = {
     loadSavedData(saved) {
-      Object.values(state.recordings).forEach(url => URL.revokeObjectURL(url));
+      Object.values(state.recordings).forEach(revokeTemporaryRecording);
       state.ratings = Object.assign(Object.create(null), saved.ratings || {});
       state.recordings = Object.assign(Object.create(null), saved.recordings || {});
       Object.keys(state.recordings).forEach(id => metrics.attemptedQuestions.add(id));
       render();
     },
     clearSavedData() {
-      Object.values(state.recordings).forEach(url => URL.revokeObjectURL(url));
+      Object.values(state.recordings).forEach(revokeTemporaryRecording);
       state.ratings = Object.create(null);
       state.recordings = Object.create(null);
       render();
