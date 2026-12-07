@@ -12,17 +12,26 @@ header{border-bottom:1px solid var(--line);background:var(--white)}.top{max-widt
 @media(max-width:760px){.top{padding:14px 20px;min-height:78px}.brand small{display:none}.privacy{padding:9px 11px;font-size:.73rem}.shell{display:block}.workspace{padding:26px 20px 120px}nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:white;border-top:1px solid var(--line);border-right:0}.navbtn{padding:8px 2px;display:flex;flex-direction:column;gap:3px;justify-content:center;font-size:.64rem;text-align:center;border-radius:10px}.navbtn[aria-current="page"]{background:var(--sage);color:var(--teal)}.rail-note{display:none}.card{padding:20px}.grid{gap:12px}.main-actions{grid-template-columns:1fr}#toast{bottom:95px}.screenfooter{padding-top:25px}.barrow{grid-template-columns:100px 1fr 25px}}
 @media(max-width:470px){.grid{grid-template-columns:1fr}.row{align-items:flex-start}.actions>*{flex:1}.brand strong{font-size:1.2rem}.intro{margin-bottom:24px}h1{font-size:2.45rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}.account-panel{margin-bottom:22px}.account-panel .actions{margin-top:12px}.account-email{overflow-wrap:anywhere}.auth-input{display:block;width:100%;border:1px solid #a6bab2;border-radius:12px;padding:12px 14px;font:inherit}.auth-tabs{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.auth-message{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px}.account-panel[data-status="error"]{border-color:#8c3026}.account-panel[data-status="error"] #account-status{color:#8c3026}dialog{max-height:90vh;overflow:auto}.auth-close{float:right}.auth-status-label{font-weight:650}.account-help{margin-top:12px}@media(max-width:760px){.top{align-items:flex-start}.top-actions{max-width:170px}.top-actions .secondary{padding:8px 12px;min-height:40px;font-size:.78rem}.account-panel{padding:16px}.account-panel .actions>*{flex:initial}}
 </style>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
-<header><div class="top"><button class="brand" data-action="go" data-view="home" aria-label="BackPocket home"><span class="brand-mark" aria-hidden="true">b</span><span><strong>BackPocket</strong><small>A LITTLE SUPPORT, RIGHT WHEN YOU NEED IT</small></span></button><button class="privacy" data-action="privacy">◦ Private session · How it works</button></div></header>
-<div class="shell"><nav aria-label="Main navigation" id="nav"></nav><div class="workspace"><div id="storage-warning" class="notice hidden" role="status"></div><main id="main" tabindex="-1"></main><footer class="screenfooter">Student-built prototype · Sample content for review, not an official BYU service.<br>No accounts, grades, or reporting. Your pace. Your choice.</footer></div></div>
+<header><div class="top"><button class="brand" data-action="go" data-view="home" aria-label="BackPocket home"><span class="brand-mark" aria-hidden="true">b</span><span><strong>BackPocket</strong><small>A LITTLE SUPPORT, RIGHT WHEN YOU NEED IT</small></span></button><div class="top-actions"><button type="button" class="secondary" data-action="open-account" id="account-button">Account</button><button class="privacy" data-action="privacy">Privacy · How it works</button></div></div></header>
+<div class="shell"><nav aria-label="Main navigation" id="nav"></nav><div class="workspace"><div id="storage-warning" class="notice hidden" role="status"></div><section class="notice" aria-label="Database connection" style="margin-bottom:24px">
+<p id="connection-status" role="status" aria-live="polite">Connecting to Supabase…</p>
+<p id="connection-detail" class="small">Loading the shared tip library. Personal activity stays in this tab.</p>
+<button type="button" class="secondary" data-action="reload-tips" id="reload-tips" disabled>Reload tips</button>
+</section><section class="card account-panel" id="account-panel" aria-label="Account and saving"><p class="auth-status-label" id="account-status" role="status" aria-live="polite">Checking sign-in…</p><p class="small" id="account-detail"></p><div class="actions" id="account-actions"></div></section><main id="main" tabindex="-1"></main><footer class="screenfooter">Student-built prototype · Sample content for review, not an official BYU service.<br>Optional accounts. No grades or staff reporting. Your pace. Your choice.</footer></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<dialog id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Your space, your session</h2><p>This prototype keeps your check-in answers, visited tips, notes, and interaction counts in this tab's <code>sessionStorage</code>. Nothing is sent to faculty, supervisors, or a backend.</p><p>Refreshing the page normally keeps your session. Closing the tab normally ends it, although browser restore can bring a session back. Use <strong>Clear my session</strong> in My Progress when you want to remove it explicitly.</p><p>If storage is blocked, the app works in memory, but a refresh loses your activity. Avoid entering names or identifying student information.</p><p class="small">External resource links open separate websites with their own privacy practices. BackPocket does not send your answers or notes to those sites.</p><button class="primary" data-action="close-privacy">Got it</button></dialog>
+<dialog id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Your space, your choice</h2><p><strong>Without an account:</strong> notes, answers, and progress stay in this tab’s session storage. They are not uploaded. Closing the tab normally ends that session, though browser restore can preserve it.</p><p><strong>When signed in:</strong> clicking Save note stores the note in Supabase. Visited tip IDs, check-in answers, and your place to resume are saved automatically to your account. Check the saving status before leaving. Unsubmitted note drafts and interaction counts are not uploaded.</p><p>The app has no faculty or supervisor reports. Database rules restrict account records to their owner through the app; the project owner and authorized database administrators can still access the database. This student prototype is not a confidential clinical or official BYU service. Do not enter student names, identifying details, or other sensitive information.</p><p>Your browser keeps a sign-in token so you can stay signed in. Use Sign out on shared devices. Guest activity is not merged into an account; switching into an account clears this tab’s guest activity after a warning. Signing out removes the account’s notes and progress from this page, not from Supabase.</p><p class="small">Supabase handles sign-in and password storage. BackPocket never stores your password in its own tables. External websites have their own privacy practices; we do not send your notes or answers to them.</p><button class="primary" data-action="close-privacy">Got it</button></dialog>
+<dialog id="auth-dialog" aria-labelledby="auth-title"><div id="auth-content"></div></dialog>
 
-<!-- CONTENT LOADER: separate embedded JSON banks keep this preview self-contained.
-     Add topics or tips here without changing the screen-rendering functions. -->
+<!-- MIGRATION NOTE: tips are now fetched exclusively from Supabase.
+     The old tip JSON below is retained as import material and for labeling
+     older session notes. It is NEVER used as fallback tip-library content.
+     Topic descriptions, the reflection prompt, and quiz JSON remain local
+     until the next migration step. -->
 <script type="application/json" id="tips-content">
 {
   "topics":[
@@ -63,6 +72,8 @@ header{border-bottom:1px solid var(--line);background:var(--white)}.top{max-widt
   ]
 }
 </script>
+<!-- Pinned official client. If the CDN is blocked, guest browsing still works. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.86.0/dist/umd/supabase.js" integrity="sha384-3Sgm1bFlHa+gvzgZCHY6SyQwlKZpsgWl0qwxcwsypsSZQvo1vV1miPkn7n1lU1/L" crossorigin="anonymous"></script>
 <script>
 (() => {
 'use strict';
@@ -70,39 +81,388 @@ const $=id=>document.getElementById(id);
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ContentLoader={load(id){return JSON.parse($(id).textContent)}};
 const BANK=ContentLoader.load('tips-content'), QUIZ=ContentLoader.load('quiz-questions');
+// Only this browser-safe publishable key is included. No secret keys are used.
+const SUPABASE_URL='https://mpazcrdcfkamnnsgdime.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable__LGjAIVE-UpnbkKXV6-PKQ_aFT0NdRa';
+const legacyTipTitles=Object.fromEntries(BANK.tips.map(t=>[t.id,t.title]));
+BANK.tips=[]; // Never display the embedded sample tips as database content.
+const isContentId=id=>typeof id==='string'&&/^[a-z0-9][a-z0-9_-]{0,99}$/.test(id);
 const tip=id=>BANK.tips.find(t=>t.id===id), topic=id=>BANK.topics.find(t=>t.id===id);
-const RESOURCES={education:{label:'BYU McKay School of Education',url:'https://education.byu.edu/'},support:{label:'BYU Counseling and Psychological Services',url:'https://caps.byu.edu/'}};
+const tipTitle=id=>tip(id)?.title||legacyTipTitles[id]||'Previously saved tip';
+const availableVisited=()=>state.visited.filter(id=>tip(id));
+let tipLoad={status:'loading',message:''},requestInFlight=false;
+
+// DATA BOUNDARY: validate database content before using it in the interface.
+function normalizeTip(row){
+  if(!row||!isContentId(row.id)||!isContentId(row.topic)||
+     typeof row.title!=='string'||!row.title.trim()||typeof row.summary!=='string'||
+     !Array.isArray(row.steps)||!row.steps.every(s=>Array.isArray(s)&&s.length===2&&s.every(v=>typeof v==='string'))||
+     !Number.isInteger(row.minutes)||row.minutes<1){
+    throw new Error('A database tip has missing or invalid fields. Check its ID, topic, title, summary, minutes, and step pairs.');
+  }
+  let resource=null;
+  if(row.resource_url){
+    try{
+      const url=new URL(row.resource_url);
+      if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw new Error();
+      resource={url:url.href,label:typeof row.resource_label==='string'&&row.resource_label.trim()?row.resource_label:'External support resource'};
+    }catch{throw new Error('A database tip has an invalid resource URL. Use a complete https:// website address.');}
+  }
+  return {id:row.id,topic:row.topic,title:row.title,summary:row.summary,
+    steps:row.steps,minutes:row.minutes,caution:typeof row.caution==='string'?row.caution:'',resource};
+}
+
+// GET only: this request downloads shared tips. It never uploads notes or answers.
+ContentLoader.loadTips=async function(){
+  const url=new URL('/rest/v1/tips',SUPABASE_URL);
+  url.searchParams.set('select','id,topic,title,summary,steps,minutes,caution,resource_label,resource_url');
+  url.searchParams.set('order','title.asc');
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetch(url.href,{
+      method:'GET',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'},
+      credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal
+    });
+    if(!response.ok){
+      const messages={401:'Supabase did not accept the publishable key. Check the project URL and key.',
+        403:'Supabase denied this read request. Check the tips table permissions and read policy.',
+        404:'The tips endpoint was not found. Check that public.tips exists in this project.'};
+      throw new Error(messages[response.status]||`Supabase returned HTTP ${response.status}. Check the table columns and project status.`);
+    }
+    const rows=await response.json();
+    if(!Array.isArray(rows))throw new Error('Supabase returned an unexpected response instead of a list of tips.');
+    return rows.map(normalizeTip);
+  }catch(error){
+    if(error.name==='AbortError')throw new Error('The tip request timed out. Check your connection and retry.');
+    if(error instanceof TypeError)throw new Error('Could not reach Supabase. Check your internet connection and retry.');
+    if(error instanceof SyntaxError)throw new Error('Supabase did not return valid JSON. Please retry.');
+    throw error;
+  }finally{clearTimeout(timer);}
+};
+
+function connectionNotice(){
+  const labels={loading:'Connecting to Supabase…',ready:`Connected to Supabase · ${BANK.tips.length} tip${BANK.tips.length===1?'':'s'} loaded`,
+    empty:'Connected to Supabase · No readable tips returned',error:'The tip library could not connect'};
+  $('connection-status').textContent=labels[tipLoad.status];
+  $('connection-detail').textContent=tipLoad.status==='error'?tipLoad.message:
+    tipLoad.status==='empty'?'The table may be empty or its read policy may need checking. No embedded tips are substituted.':
+    tipLoad.status==='loading'?'Loading shared content. Your check-in and personal notes remain available in this tab.':
+    'Tips are loaded from the shared database. See the account panel below for your personal saving status.';
+  $('reload-tips').disabled=requestInFlight;
+}
+
+function libraryPlaceholder(){
+  const messages={loading:['Loading your tips…','The app is requesting shared content from Supabase.'],
+    empty:['No readable tips yet','Add tips in Supabase or check the table’s read policy, then choose Reload tips.'],
+    error:['Tips could not load',tipLoad.message],
+    ready:['No tips in this topic yet','More content is still being migrated. Choose All tips to see what is available.']};
+  const [title,message]=messages[tipLoad.status];
+  return `<div class="card empty"><h3>${escapeHTML(title)}</h3><p>${escapeHTML(message)}</p></div>`;
+}
+
+function renderAfterLoad(){
+  const focused=document.activeElement;
+  const focusedId=focused?.id;
+  const selectionStart=focused?.selectionStart,selectionEnd=focused?.selectionEnd;
+  render();
+  if(focusedId){const next=$(focusedId);if(next){next.focus({preventScroll:true});if(typeof selectionStart==='number'&&typeof next.setSelectionRange==='function')next.setSelectionRange(selectionStart,selectionEnd);}}
+}
+
+async function refreshTips(){
+  if(requestInFlight)return;
+  requestInFlight=true;tipLoad={status:'loading',message:''};BANK.tips=[];renderAfterLoad();
+  try{
+    const tips=await ContentLoader.loadTips();
+    BANK.tips=tips;
+    for(const t of tips){
+      if(!topic(t.topic))BANK.topics.push({id:t.topic,title:t.topic.replace(/[-_]/g,' '),description:'More quick support for your teaching day.',tone:'blue'});
+    }
+    tipLoad={status:tips.length?'ready':'empty',message:''};
+  }catch(error){tipLoad={status:'error',message:error.message};}
+  finally{requestInFlight=false;renderAfterLoad();}
+}
 const KEY='backpocket-prototype-v1', VIEWS=['home','tips','detail','quiz','results','notes','progress'];
 const fresh=()=>({version:1,route:{view:'home',id:''},last:null,visited:[],answers:{},position:0,notes:{},draft:{tipId:'',text:'',outcome:''},events:[]});
 let storageOK=true, state=fresh(), filter='all', query='', toastTimer;
+// ACCOUNT BOUNDARY: account data lives in memory only, never in the guest cache.
+// The official client stores a sign-in token; passwords are never cached here.
+let client=null,authChecked=false,authMode='signin',authBusy=false,authMessage='';
+let epoch=0,account={user:null,ready:false,loading:false,error:''};
+let progressDirty=false,progressTimer,progressPromise=null,lastSavedProgress='';
+let noteBusy=false,noteError='',saveMessage='',authBootTimer;
+const activeRequests=new Set();
+const canPersonalAct=()=>authChecked&&(!account.user||account.ready)&&!authBusy;
+const accountCurrent=(owner,version)=>account.user?.id===owner&&epoch===version;
+const validOutcome=value=>['','Helped','Not yet','Needs adjustment'].includes(value);
 try{
   const raw=JSON.parse(sessionStorage.getItem(KEY)||'null');
   if(raw?.version===1){
     state.route=VIEWS.includes(raw.route?.view)?raw.route:state.route;
     state.last=raw.last&&VIEWS.includes(raw.last.view)?raw.last:null;
-    state.visited=Array.isArray(raw.visited)?[...new Set(raw.visited.filter(id=>tip(id)))]:[];
+    state.visited=Array.isArray(raw.visited)?[...new Set(raw.visited.filter(isContentId))]:[];
     state.position=Number.isInteger(raw.position)?Math.max(0,Math.min(QUIZ.questions.length-1,raw.position)):0;
     for(const q of QUIZ.questions){const a=raw.answers?.[q.id];if(a==='skip'||(Number.isInteger(a)&&q.options[a]))state.answers[q.id]=a}
-    for(const t of BANK.tips){const n=raw.notes?.[t.id];if(n&&typeof n.text==='string')state.notes[t.id]={text:n.text.slice(0,2000),outcome:['Helped','Not yet','Needs adjustment'].includes(n.outcome)?n.outcome:'',updated:typeof n.updated==='string'?n.updated:''}}
-    if(raw.draft&&tip(raw.draft.tipId))state.draft={tipId:raw.draft.tipId,text:String(raw.draft.text||'').slice(0,2000),outcome:['Helped','Not yet','Needs adjustment'].includes(raw.draft.outcome)?raw.draft.outcome:''};
+    for(const [id,n] of Object.entries(raw.notes||{})){if(isContentId(id)&&n&&typeof n.text==='string')state.notes[id]={text:n.text.slice(0,2000),outcome:['Helped','Not yet','Needs adjustment'].includes(n.outcome)?n.outcome:'',updated:typeof n.updated==='string'?n.updated:''}}
+    if(raw.draft&&(raw.draft.tipId===''||isContentId(raw.draft.tipId)))state.draft={tipId:raw.draft.tipId,text:String(raw.draft.text||'').slice(0,2000),outcome:['Helped','Not yet','Needs adjustment'].includes(raw.draft.outcome)?raw.draft.outcome:''};
     state.events=Array.isArray(raw.events)?raw.events.filter(e=>e&&typeof e.name==='string'&&typeof e.time==='string').slice(-500).map(e=>({name:e.name,id:typeof e.id==='string'?e.id:'',time:e.time})):[];
   }
 }catch{storageOK=false}
-function save(){try{sessionStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}storageNotice()}
+function save(){if(!authChecked||account.user)return;try{sessionStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}storageNotice()}
 function storageNotice(){const el=$('storage-warning');el.classList.toggle('hidden',storageOK);el.textContent=storageOK?'':'Browser storage is unavailable. Your activity stays in memory only and will be lost on refresh.'}
-const SessionTracker={record(name,id=''){state.events.push({name,id,time:new Date().toISOString()});state.events=state.events.slice(-500);save()},visit(id){if(!state.visited.includes(id))state.visited.push(id);this.record('tip_open',id)}};
+const SessionTracker={record(name,id=''){if(!canPersonalAct())return;state.events.push({name,id,time:new Date().toISOString()});state.events=state.events.slice(-500);save();scheduleProgress()},visit(id){if(!canPersonalAct())return;if(!state.visited.includes(id))state.visited.push(id);this.record('tip_open',id)}};
+
+function progressPayload(){
+  return {user_id:account.user.id,visited_tip_ids:[...state.visited],quiz_answers:{...state.answers},
+    quiz_position:state.position,last_view:state.last?.view||'home',
+    last_tip_id:state.last?.view==='detail'&&isContentId(state.last.id)?state.last.id:null};
+}
+function scheduleProgress(){
+  if(!account.user||!account.ready)return;
+  progressDirty=JSON.stringify(progressPayload())!==lastSavedProgress;
+  clearTimeout(progressTimer);
+  if(progressDirty){saveMessage='';progressTimer=setTimeout(()=>{void flushProgress()},450)}
+  accountNotice();
+}
+function readableError(error){
+  const code=String(error?.code||'');
+  if(code==='email_address_not_authorized')return 'Supabase’s test email sender only sends to project team members. Use your Supabase account email for this test.';
+  if(code.includes('rate_limit')||error?.status===429)return 'Supabase’s email or request limit was reached. Please wait before trying again; the built-in email sender allows only two messages per hour.';
+  if(code==='email_not_confirmed')return 'Please confirm your email before signing in. Check your inbox and spam folder, or use Resend confirmation.';
+  if(code==='invalid_credentials')return 'The email or password was not accepted. Check both and try again.';
+  if(code==='23505')return 'That record already exists. Please reload your account before trying again.';
+  if(code==='42501')return 'The database denied this action. Check the table’s permissions and owner-only security policy.';
+  if(code==='42P01'||code==='PGRST205')return 'A required database table was not found. Check that private_notes and learner_progress were created.';
+  if(error?.name==='AbortError')return 'The request timed out or was cancelled. Check your connection and retry.';
+  return String(error?.message||'The request did not finish. Please retry.').slice(0,350);
+}
+async function runQuery(query){
+  const controller=new AbortController();activeRequests.add(controller);
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{const result=await query.abortSignal(controller.signal);if(result.error)throw result.error;return result.data}
+  finally{clearTimeout(timer);activeRequests.delete(controller)}
+}
+async function verifiedOwner(owner,version){
+  if(!accountCurrent(owner,version))throw new Error('The signed-in account changed. No further action was sent.');
+  const {data,error}=await client.auth.getUser();
+  if(error)throw error;
+  if(data.user?.id!==owner||!accountCurrent(owner,version))throw new Error('Your sign-in changed or expired. Sign in again before saving.');
+}
+function accountNotice(){
+  let status,detail,actions='',kind='';
+  if(!authChecked){status='Checking sign-in…';detail='Checking whether this browser is already signed in.'}
+  else if(account.user){
+    if(account.loading){status='Loading your account…';detail='Personal activity is paused until your saved history is loaded.'}
+    else if(account.error){status='Account history could not load';detail=account.error;kind='error';actions=btn('Retry account load','retry-account','','secondary')}
+    else{
+      status=noteBusy?'Saving note…':progressPromise?'Saving progress…':noteError?'Note changes not saved':saveMessage?'Progress not saved':progressDirty?'Progress waiting to save':'Account is up to date';
+      kind=noteError||saveMessage?'error':'';
+      detail=noteError||saveMessage||'Saved notes and progress are stored in your account. Note drafts and interaction counts stay only in this open page.';
+      if(progressDirty||saveMessage)actions=btn('Save progress now','save-progress','','secondary');
+    }
+    detail=`Signed in as ${account.user.email||'a learner'}. ${detail}`;
+    actions+=btn('Sign out','sign-out',authBusy||noteBusy?'disabled':'','quiet');
+  }else{
+    status=client?'Browsing as a guest':'Guest mode · Account connection unavailable';
+    detail=client?'Notes and progress stay in this tab only. Sign in to save new activity between visits.':
+      'The sign-in library could not load. You can still browse tips. Check your connection and refresh before signing in.';
+    if(client)actions=btn('Sign in / Create account','open-account','','secondary');
+  }
+  $('account-status').textContent=status;$('account-detail').textContent=detail;
+  $('account-actions').innerHTML=actions;$('account-panel').dataset.status=kind;
+  $('account-button').textContent=account.user?'My account':'Sign in';
+  $('account-button').disabled=!authChecked||!client||authBusy;
+}
+function invalidateAccount(){
+  epoch++;clearTimeout(progressTimer);
+  for(const controller of activeRequests)controller.abort();activeRequests.clear();
+  progressDirty=false;progressPromise=null;lastSavedProgress='';noteBusy=false;noteError='';saveMessage='';
+}
+function forgetGuestCache(){try{sessionStorage.removeItem(KEY)}catch{storageOK=false}}
+function adoptSession(session,event){
+  clearTimeout(authBootTimer);const firstCheck=!authChecked;authChecked=true;
+  const user=session?.user||null;
+  if(account.user?.id===user?.id){account.user=user;if(firstCheck){account.ready=!user;render();save()}else accountNotice();return}
+  const hadAccount=!!account.user;
+  invalidateAccount();
+  account={user,ready:!user,loading:!!user,error:''};
+  if(user||hadAccount){state=fresh();filter='all';query='';forgetGuestCache()}
+  $('auth-dialog').close();authMessage='';render();
+  if(user){const version=epoch;setTimeout(()=>{void loadAccount(user.id,version)},0)}
+  else save();
+}
+async function loadAccount(owner=account.user?.id,version=epoch){
+  if(!owner||!accountCurrent(owner,version))return;
+  account.ready=false;account.loading=true;account.error='';render();
+  try{
+    await verifiedOwner(owner,version);
+    const [notesRows,progressRows]=await Promise.all([
+      runQuery(client.from('private_notes').select('user_id,tip_id,note_text,outcome').eq('user_id',owner)),
+      runQuery(client.from('learner_progress').select('user_id,visited_tip_ids,quiz_answers,quiz_position,last_view,last_tip_id').eq('user_id',owner))
+    ]);
+    if(!accountCurrent(owner,version))return;
+    if(!Array.isArray(notesRows)||!Array.isArray(progressRows)||progressRows.length>1)throw new Error('Saved account data has an unexpected format. Nothing was overwritten.');
+    const next=fresh(),record=progressRows[0];
+    for(const n of notesRows){
+      if(n.user_id!==owner||!isContentId(n.tip_id)||typeof n.note_text!=='string'||n.note_text.length>2000||!validOutcome(n.outcome))throw new Error('A saved note has an unexpected format. Nothing was overwritten.');
+      next.notes[n.tip_id]={text:n.note_text,outcome:n.outcome,updated:''};
+    }
+    if(record){
+      if(record.user_id!==owner||!Array.isArray(record.visited_tip_ids)||!record.quiz_answers||typeof record.quiz_answers!=='object'||Array.isArray(record.quiz_answers)||!Number.isInteger(record.quiz_position)||!VIEWS.includes(record.last_view))throw new Error('Saved progress has an unexpected format. Nothing was overwritten.');
+      next.visited=[...new Set(record.visited_tip_ids.filter(isContentId))];
+      for(const q of QUIZ.questions){const a=record.quiz_answers[q.id];if(a==='skip'||(Number.isInteger(a)&&q.options[a]))next.answers[q.id]=a}
+      next.position=Math.max(0,Math.min(QUIZ.questions.length-1,record.quiz_position));
+      if(!['home','progress'].includes(record.last_view))next.last={view:record.last_view,id:record.last_view==='detail'&&isContentId(record.last_tip_id)?record.last_tip_id:record.last_view==='quiz'?'question':''};
+    }
+    // Keep a public tip currently being browsed while the history loads.
+    if(['tips','detail'].includes(state.route.view))next.route={...state.route};
+    state=next;account.ready=true;lastSavedProgress=JSON.stringify(progressPayload());progressDirty=false;
+  }catch(error){if(accountCurrent(owner,version))account.error=readableError(error)}
+  finally{if(accountCurrent(owner,version)){account.loading=false;renderAfterLoad()}}
+}
+function flushProgress(){
+  clearTimeout(progressTimer);
+  if(progressPromise)return progressPromise;
+  if(!account.user||!account.ready||!progressDirty)return Promise.resolve(true);
+  const owner=account.user.id,version=epoch;
+  const operation=(async()=>{
+    try{
+      // Serialize writes. Edits made during a request trigger another pass.
+      while(accountCurrent(owner,version)&&progressDirty){
+        const payload=progressPayload(),signature=JSON.stringify(payload);
+        await verifiedOwner(owner,version);
+        const rows=await runQuery(client.from('learner_progress').upsert(payload,{onConflict:'user_id'}).select('user_id'));
+        if(!accountCurrent(owner,version))return false;
+        if(!Array.isArray(rows)||rows.length!==1||rows[0].user_id!==owner)throw new Error('The database did not confirm the progress save.');
+        lastSavedProgress=signature;progressDirty=JSON.stringify(progressPayload())!==signature;saveMessage='';
+      }
+      return accountCurrent(owner,version);
+    }catch(error){if(accountCurrent(owner,version)){progressDirty=true;saveMessage=readableError(error)}return false}
+  })();
+  progressPromise=operation;accountNotice();
+  void operation.finally(()=>{if(accountCurrent(owner,version)&&progressPromise===operation){progressPromise=null;accountNotice()}});
+  return operation;
+}
+async function saveNote(){
+  if(!canPersonalAct()||noteBusy)return;
+  updateDraft();const d={...state.draft};
+  if(!isContentId(d.tipId)||!d.text.trim()){toast('Choose a tip and add a note first');return}
+  const owner=account.user?.id,version=epoch;
+  noteBusy=true;noteError='';accountNotice();setNoteBusy();
+  try{
+    if(owner){
+      await verifiedOwner(owner,version);
+      const rows=await runQuery(client.from('private_notes').upsert({user_id:owner,tip_id:d.tipId,note_text:d.text.trim(),outcome:d.outcome},{onConflict:'user_id,tip_id'}).select('tip_id'));
+      if(!accountCurrent(owner,version))return;
+      if(!Array.isArray(rows)||rows.length!==1||rows[0].tip_id!==d.tipId)throw new Error('The database did not confirm the note save.');
+    }
+    state.notes[d.tipId]={text:d.text.trim(),outcome:d.outcome,updated:new Date().toISOString()};
+    state.draft={tipId:'',text:'',outcome:''};SessionTracker.record('note_saved',d.tipId);
+    render();toast(owner?'Note saved to your account':'Note saved in this guest tab only');
+  }catch(error){if(!owner||accountCurrent(owner,version)){noteError=readableError(error);toast('Note not saved. Your draft is still here.');accountNotice()}}
+  finally{if(!owner||accountCurrent(owner,version)){noteBusy=false;accountNotice();setNoteBusy()}}
+}
+function setNoteBusy(){const form=$('note-form');if(form)for(const field of form.querySelectorAll('input,textarea,select,button'))field.disabled=noteBusy}
+async function deleteNote(id){
+  if(!canPersonalAct()||noteBusy||!state.notes[id])return;
+  if(!window.confirm(account.user?'Delete this saved note from your account? This cannot be undone.':'Delete this private note from this guest tab?'))return;
+  const owner=account.user?.id,version=epoch;noteBusy=true;noteError='';accountNotice();setNoteBusy();
+  try{
+    if(owner){await verifiedOwner(owner,version);await runQuery(client.from('private_notes').delete().eq('user_id',owner).eq('tip_id',id).select('tip_id'));if(!accountCurrent(owner,version))return}
+    delete state.notes[id];if(state.draft.tipId===id)state.draft={tipId:'',text:'',outcome:''};SessionTracker.record('note_deleted',id);render();toast('Note deleted');
+  }catch(error){if(!owner||accountCurrent(owner,version)){noteError=readableError(error);accountNotice();toast('Delete failed. Your note was kept.')}}
+  finally{if(!owner||accountCurrent(owner,version)){noteBusy=false;accountNotice();setNoteBusy()}}
+}
+function guestHasActivity(){return state.visited.length||Object.keys(state.answers).length||Object.keys(state.notes).length||state.draft.text}
+function showAuth(mode='signin',message=''){
+  if(!client){toast('Sign-in is unavailable. Check your connection and refresh.');return}
+  if(account.user&&mode!=='update'){$('account-panel').scrollIntoView({behavior:'smooth'});return}
+  authMode=mode;authMessage=message;renderAuth();if(!$('auth-dialog').open)$('auth-dialog').showModal();
+}
+function renderAuth(){
+  const update=authMode==='update',reset=authMode==='reset',signup=authMode==='signup';
+  const title=update?'Choose a new password':reset?'Reset your password':signup?'Create your BackPocket account':'Welcome back';
+  $('auth-content').innerHTML=`<button type="button" class="quiet auth-close" data-action="close-auth" aria-label="Close account window">Close ×</button><h2 id="auth-title">${title}</h2><p class="small">${update?'Use a unique password with at least 8 characters.':reset?'We’ll email a reset link if the address can receive one.':'Sign in to save new notes and progress between visits. Browsing is always optional.'}</p>${!update&&!reset?`<div class="auth-tabs">${btn('Sign in','auth-mode','data-mode="signin"','secondary')}${btn('Create account','auth-mode','data-mode="signup"','secondary')}</div>`:''}<form id="auth-form">${!update?'<label class="field" for="auth-email">Email address</label><input class="auth-input" type="email" id="auth-email" autocomplete="email" maxlength="254" required>':''}${!reset?`<label class="field" for="auth-password">${update?'New password':'Password'}</label><input class="auth-input" type="password" id="auth-password" autocomplete="${signup||update?'new-password':'current-password'}" ${signup||update?'minlength="8"':''} maxlength="128" required>`:''}${signup||update?'<label class="field" for="auth-confirm">Confirm password</label><input class="auth-input" type="password" id="auth-confirm" autocomplete="new-password" minlength="8" maxlength="128" required>':''}<div class="actions"><button type="submit" class="primary" id="auth-submit">${update?'Save new password':reset?'Send reset link':signup?'Create account':'Sign in'}</button></div></form><p class="auth-message small" id="auth-message" role="status" aria-live="polite">${escapeHTML(authMessage)}</p>${!update?`<div class="actions">${btn(reset?'Back to sign in':'Forgot password?','auth-mode',`data-mode="${reset?'signin':'reset'}"`,'quiet')}${!reset?btn('Resend confirmation','resend-confirmation','','quiet'):''}</div><p class="small account-help">Prototype testing: use the email associated with your Supabase account. The default email sender is restricted to project team members and two emails per hour.</p><p class="small">Signing in opens your account history, not your guest history. Guest notes are not uploaded or merged. Copy anything you want to keep before switching; this tab’s guest history will be cleared after sign-in.</p>`:''}`;
+  setAuthBusy();
+}
+function setAuthBusy(){const form=$('auth-form');if(form)for(const field of form.querySelectorAll('input,button'))field.disabled=authBusy;for(const button of $('auth-content').querySelectorAll('[data-action]'))button.disabled=authBusy;$('auth-message').textContent=authMessage}
+function redirectURL(){return window.location.origin+window.location.pathname}
+async function submitAuth(){
+  if(authBusy||!client)return;
+  const email=$('auth-email')?.value.trim(),password=$('auth-password')?.value||'';
+  if(['signup','update'].includes(authMode)&&(password.length<8||password!==$('auth-confirm').value)){authMessage='Use at least 8 characters and make sure both passwords match.';setAuthBusy();return}
+  if(['signin','signup'].includes(authMode)&&!account.user&&guestHasActivity()&&!window.confirm('Signing in opens your account history and clears this tab’s guest notes, answers, and progress. Guest activity will NOT be uploaded. Copy any guest notes you want to keep first. Continue?'))return;
+  const mode=authMode;authBusy=true;authMessage='Working…';setAuthBusy();accountNotice();
+  // Clear password fields immediately. Never log or persist these values.
+  if($('auth-password'))$('auth-password').value='';if($('auth-confirm'))$('auth-confirm').value='';
+  try{
+    let result;
+    if(mode==='signup')result=await client.auth.signUp({email,password,options:{emailRedirectTo:redirectURL()}});
+    else if(mode==='reset')result=await client.auth.resetPasswordForEmail(email,{redirectTo:redirectURL()});
+    else if(mode==='update')result=await client.auth.updateUser({password});
+    else result=await client.auth.signInWithPassword({email,password});
+    if(result.error)throw result.error;
+    if(mode==='reset')authMessage='If the address is eligible, a reset link has been sent. Check your inbox and spam folder. Keep Live Server running when opening the link.';
+    else if(mode==='update'){authMessage='Password updated.';$('auth-dialog').close();toast('Password updated')}
+    else if(result.data?.session){adoptSession(result.data.session,'SIGNED_IN');$('auth-dialog').close();toast('Signed in. Your account history is loading.')}
+    else authMessage='Check your inbox and spam folder for a confirmation email. Open its link on this computer with Live Server running, then return here to sign in. Guest activity has not been uploaded.';
+  }catch(error){authMessage=readableError(error)}
+  finally{authBusy=false;setAuthBusy();accountNotice()}
+}
+async function resendConfirmation(){
+  if(authBusy||!client)return;const email=$('auth-email')?.value.trim();
+  if(!email||!$('auth-email').checkValidity()){authMessage='Enter a valid email address above first.';setAuthBusy();return}
+  authBusy=true;authMessage='Requesting confirmation email…';setAuthBusy();
+  try{const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:redirectURL()}});if(error)throw error;authMessage='If the account is eligible, a confirmation email has been sent. Check your inbox and spam folder.'}
+  catch(error){authMessage=readableError(error)}finally{authBusy=false;setAuthBusy();accountNotice()}
+}
+async function signOut(){
+  if(authBusy||noteBusy||!account.user)return;
+  authBusy=true;accountNotice();
+  try{
+    if(state.draft.text&&!window.confirm('Your unsubmitted note draft will be removed from this page when you sign out. Saved account notes will stay in Supabase. Sign out?'))return;
+    if(progressDirty||progressPromise){const saved=await flushProgress();if(!saved&&!window.confirm('Some progress has NOT saved. Sign out and discard those unsaved changes?'))return}
+    const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;adoptSession(null,'SIGNED_OUT');toast('Signed out. Your saved account history remains in Supabase.');
+  }
+  catch(error){toast('Sign-out did not finish: '+readableError(error))}
+  finally{authBusy=false;accountNotice()}
+}
+async function timedFetch(url,options={}){
+  const controller=new AbortController(),abort=()=>controller.abort();
+  if(options.signal?.aborted)controller.abort();else options.signal?.addEventListener('abort',abort,{once:true});
+  const timer=setTimeout(abort,15000);
+  try{return await fetch(url,{...options,signal:controller.signal,referrerPolicy:'no-referrer'})}
+  finally{clearTimeout(timer);options.signal?.removeEventListener('abort',abort)}
+}
+function startAuth(){
+  try{
+    if(!window.supabase?.createClient)throw new Error('Sign-in library unavailable');
+    const redirectError=new URLSearchParams(window.location.hash.slice(1)).get('error');
+    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'},global:{fetch:timedFetch}
+    });
+    // No awaited Supabase calls inside this callback (avoids auth lock deadlocks).
+    client.auth.onAuthStateChange((event,session)=>{
+      adoptSession(session,event);
+      if(event==='PASSWORD_RECOVERY')setTimeout(()=>showAuth('update'),0);
+    });
+    authBootTimer=setTimeout(()=>{if(!authChecked){authChecked=true;account.error='';render();toast('Sign-in check is taking longer than expected. Check your connection before signing in.')}},16000);
+    if(redirectError)setTimeout(()=>showAuth('signin','That email link could not be used. It may have expired or already been opened. Sign in if your email is confirmed, or request a new confirmation or password-reset email.'),0);
+  }catch{client=null;authChecked=true;account.ready=true;render();save()}
+}
 const QuizEngine={recommend(){const weights=Object.fromEntries(BANK.topics.map(t=>[t.id,0]));for(const q of QUIZ.questions){const a=q.options[state.answers[q.id]];if(a)weights[a[1]]+=q.weight||1}return BANK.topics.map(t=>({...t,weight:weights[t.id]})).filter(t=>t.weight>0).sort((a,b)=>b.weight-a.weight).slice(0,2)}};
 const answered=()=>Object.keys(state.answers).length;
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;toastTimer=setTimeout(()=>$('toast').textContent='',3200)}
 function go(view,id=''){
   if(!VIEWS.includes(view))return;
+  if(noteBusy){toast('Please wait for the note request to finish.');return}
   state.route={view,id};
-  if(!['home','progress'].includes(view))state.last={view,id};
+  if(canPersonalAct()&&!['home','progress'].includes(view))state.last={view,id};
   if(view==='detail'&&tip(id))SessionTracker.visit(id);
   else SessionTracker.record(view==='progress'?'dashboard_visit':'screen_view',view);
   render();const heading=$('main').querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}window.scrollTo(0,0);
 }
-function btn(label,action,attrs='',kind='primary'){return `<button class="${kind}" data-action="${action}" ${attrs}>${label}</button>`}
+function btn(label,action,attrs='',kind='primary'){return `<button type="button" class="${kind}" data-action="${action}" ${attrs}>${label}</button>`}
 function intro(kicker,title,body){return `<section class="intro"><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="lead">${body}</p></section>`}
 function tipCard(t){return `<button class="card link" data-action="open-tip" data-id="${t.id}"><span class="tag">${escapeHTML(topic(t.topic).title)}</span><span class="arrow" aria-hidden="true">↗</span><h3>${escapeHTML(t.title)}</h3><p class="small">${escapeHTML(t.summary)}</p><span class="foot">${t.minutes} minute read${state.visited.includes(t.id)?' · Visited':''}${state.notes[t.id]?' · Has a note':''}</span></button>`}
 function topicCard(t){return `<button class="card link ${t.tone}" data-action="filter" data-id="${t.id}"><span class="arrow" aria-hidden="true">↗</span><h3>${escapeHTML(t.title)}</h3><p class="small">${escapeHTML(t.description)}</p><span class="foot">${BANK.tips.filter(x=>x.topic===t.id).length} quick tips</span></button>`}
@@ -110,14 +470,18 @@ function home(){
   const rec=QuizEngine.recommend(),last=state.last;
   return intro('For the moments in between','A little help.<br>A little breathing room.','You already have a lot on your plate. Find one useful idea, try it if it fits, and leave the rest.')+
   `<section class="grid main-actions"><button class="card link blue" data-action="go" data-view="quiz"><span class="tag">${answered()?`${answered()} of 6 answered`:'About 2 minutes'}</span><h2>Help me find a starting point <span aria-hidden="true">↗</span></h2><p class="small">A private check-in. No score, no wrong answers.</p><span class="foot">${answered()?'Continue check-in':'Start a quick check-in'}</span></button><button class="card link sage" data-action="all-tips"><span class="tag">Go straight to what you need</span><h2>Browse quick tips <span aria-hidden="true">↗</span></h2><p class="small">Short, practical ideas organized by your situation.</p><span class="foot">Explore the library</span></button></section>`+
-  (last?`<section class="card row"><div><p class="eyebrow">Pick up where you left off</p><h3>${escapeHTML(last.view==='detail'?tip(last.id)?.title||'Quick tips':({tips:'Quick-tip library',quiz:'Your check-in',results:'Suggested starting points',notes:'Your private notes'})[last.view]||'Your activity')}</h3><p class="small">Available in this tab session.</p></div>${btn('Continue','resume','','secondary')}</section>`:'')+
-  `<section><h2>${rec.length?'Suggested for you':'What is on your mind?'}</h2><div class="grid">${(rec.length?rec:BANK.topics).map(topicCard).join('')}</div></section><section class="notice"><strong>A space for you, not another requirement.</strong> Your answers, notes, and progress are not reported to anyone. Browsing is always optional.</section>`;
+  (last?`<section class="card row"><div><p class="eyebrow">Pick up where you left off</p><h3>${escapeHTML(last.view==='detail'?tip(last.id)?.title||'Quick tips':({tips:'Quick-tip library',quiz:'Your check-in',results:'Suggested starting points',notes:'Your private notes'})[last.view]||'Your activity')}</h3><p class="small">${account.user?'Your account’s saved place.':'Available in this guest tab session.'}</p></div>${btn('Continue','resume','','secondary')}</section>`:'')+
+  `<section><h2>${rec.length?'Suggested for you':'What is on your mind?'}</h2><div class="grid">${(rec.length?rec:BANK.topics).map(topicCard).join('')}</div></section><section class="notice"><strong>A space for you, not another requirement.</strong> There are no staff reports or required activities. Sign in only if you want account-based saving.</section>`;
 }
 function tips(){return intro('Your quick-tip library','What would help today?','Choose a topic or search for a situation. There is no order to follow.')+`<section><div class="chips" aria-label="Filter tips">${[{id:'all',title:'All tips'},...BANK.topics].map(t=>`<button class="chip" aria-pressed="${filter===t.id}" data-action="filter" data-id="${t.id}">${escapeHTML(t.title)}</button>`).join('')}</div><div class="search"><label class="visually-hidden" for="search">Search quick tips</label><input type="search" id="search" placeholder="Search a situation, like planning or directions" value="${escapeHTML(query)}"></div><p class="small" id="tip-count" aria-live="polite"></p><div class="grid" id="tip-list"></div></section>`}
-function updateTips(){const found=BANK.tips.filter(t=>(filter==='all'||t.topic===filter)&&`${t.title} ${t.summary} ${topic(t.topic).title}`.toLowerCase().includes(query.toLowerCase()));$('tip-count').textContent=`${found.length} quick tip${found.length===1?'':'s'}`;$('tip-list').innerHTML=found.length?found.map(tipCard).join(''):'<div class="card empty"><h3>No tips found</h3><p>Try fewer words or choose another topic.</p></div>'}
-function detail(){const t=tip(state.route.id);if(!t)return intro('Tip not found','Let’s find another starting point.','This tip is no longer available.')+btn('Browse tips','all-tips');const r=RESOURCES[t.resource];return btn('← Back to the library','go','data-view="tips"','quiet')+intro(escapeHTML(topic(t.topic).title),escapeHTML(t.title),escapeHTML(t.summary))+`<p class="small">${t.minutes} minute read · ${state.visited.includes(t.id)?'Visited in this session':'Quick tip'}</p><section class="card"><h2>Try this</h2><ol class="steps">${t.steps.map(s=>`<li><div><h3>${escapeHTML(s[0])}</h3><p>${escapeHTML(s[1])}</p></div></li>`).join('')}</ol></section><section class="notice"><strong>Adapt it to your classroom.</strong> ${escapeHTML(t.caution)}</section><section class="card sage"><h2>${BANK.assignment.title}</h2><p class="small">${BANK.assignment.instructions}</p><div class="actions">${btn(state.notes[t.id]?'Edit my note':'Add a private note','edit-note',`data-id="${t.id}"`)}</div>${state.notes[t.id]?`<p class="small" style="margin-top:16px">Your note: ${escapeHTML(state.notes[t.id].text)} ${state.notes[t.id].outcome?`· ${escapeHTML(state.notes[t.id].outcome)}`:''}</p>`:''}</section><section><h2>More support, if you want it</h2><a class="inline-link" data-external="${t.id}" href="${r.url}" target="_blank" rel="noopener noreferrer">${escapeHTML(r.label)} ↗<span class="small" style="display:block">Opens an external website in a new tab. Your notes and answers are not sent.</span></a></section>`}
+function updateTips(){
+  const found=BANK.tips.filter(t=>(filter==='all'||t.topic===filter)&&`${t.title} ${t.summary} ${topic(t.topic).title}`.toLowerCase().includes(query.toLowerCase()));
+  $('tip-count').textContent=tipLoad.status==='loading'?'Loading database tips…':tipLoad.status==='error'?'Database tips unavailable':`${found.length} quick tip${found.length===1?'':'s'}`;
+  $('tip-list').innerHTML=found.length?found.map(tipCard).join(''):query&&tipLoad.status==='ready'?'<div class="card empty"><h3>No matching tips</h3><p>Try fewer words or choose All tips.</p></div>':libraryPlaceholder();
+}
+function detail(){const t=tip(state.route.id);if(!t)return intro('Tip unavailable','Let’s find another starting point.','This tip is not currently in the connected library. Any older notes are still kept.')+libraryPlaceholder()+btn('Browse tips','all-tips');const r=t.resource;return btn('← Back to the library','go','data-view="tips"','quiet')+intro(escapeHTML(topic(t.topic).title),escapeHTML(t.title),escapeHTML(t.summary))+`<p class="small">${t.minutes} minute read · ${state.visited.includes(t.id)?'Visited in your history':'Quick tip'}</p><section class="card"><h2>Try this</h2><ol class="steps">${t.steps.map(s=>`<li><div><h3>${escapeHTML(s[0])}</h3><p>${escapeHTML(s[1])}</p></div></li>`).join('')}</ol></section><section class="notice"><strong>Adapt it to your classroom.</strong> ${escapeHTML(t.caution)}</section><section class="card sage"><h2>${BANK.assignment.title}</h2><p class="small">${BANK.assignment.instructions}</p><div class="actions">${btn(state.notes[t.id]?'Edit my note':'Add a private note','edit-note',`data-id="${t.id}"`)}</div>${state.notes[t.id]?`<p class="small" style="margin-top:16px">Your note: ${escapeHTML(state.notes[t.id].text)} ${state.notes[t.id].outcome?`· ${escapeHTML(state.notes[t.id].outcome)}`:''}</p>`:''}</section><section><h2>More support, if you want it</h2>${r?`<a class="inline-link" data-external="${t.id}" href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(r.label)} ↗<span class="small" style="display:block">Opens an external website in a new tab. Your notes and answers are not sent.</span></a>`:'<p class="small">No external resource is linked to this tip.</p>'}</section>`}
 function quiz(){
-  if(state.route.id!=='question')return intro('Private check-in','Find a place to start.',QUIZ.intro)+`<section class="card blue"><h2>A small check-in, not another assignment.</h2><div class="stack"><p>◦ Six short questions, one at a time.</p><p>◦ Suggestions based on the topics you select.</p><p>◦ No grade, diagnosis, or report.</p></div><div class="actions">${btn(answered()?'Continue my check-in':'Start check-in','start-quiz')}${btn('Browse tips instead','all-tips','','secondary')}</div>${answered()===QUIZ.questions.length?`<div class="actions">${btn('See my suggestions','go','data-view="results"','quiet')}${btn('Start over','restart-quiz','','quiet')}</div>`:''}</section><section class="notice">You can skip questions or leave whenever you want. Your responses stay in this tab session.</section>`;
+  if(state.route.id!=='question')return intro('Private check-in','Find a place to start.',QUIZ.intro)+`<section class="card blue"><h2>A small check-in, not another assignment.</h2><div class="stack"><p>◦ Six short questions, one at a time.</p><p>◦ Suggestions based on the topics you select.</p><p>◦ No grade, diagnosis, or report.</p></div><div class="actions">${btn(answered()?'Continue my check-in':'Start check-in','start-quiz')}${btn('Browse tips instead','all-tips','','secondary')}</div>${answered()===QUIZ.questions.length?`<div class="actions">${btn('See my suggestions','go','data-view="results"','quiet')}${btn('Start over','restart-quiz','','quiet')}</div>`:''}</section><section class="notice">You can skip questions or leave whenever you want. ${account.user?'Your answers are saved to your account automatically.':'Your responses stay only in this guest tab session.'}</section>`;
   const q=QUIZ.questions[state.position],a=state.answers[q.id];
   return `<section class="progress-head"><div class="row"><span class="eyebrow">Your check-in</span><span class="small">Question ${state.position+1} of ${QUIZ.questions.length}</span></div><progress aria-label="Questions answered or skipped" max="${QUIZ.questions.length}" value="${answered()}"></progress></section>`+intro('No right or wrong answers',escapeHTML(q.prompt),'Choose the answer that is closest to your situation.')+`<form id="quiz-form"><fieldset><legend class="visually-hidden">Choose one answer</legend><div class="choices">${q.options.map((o,i)=>`<label class="choice"><input type="radio" name="answer" value="${i}" ${a===i?'checked':''}><span>${escapeHTML(o[0])}</span></label>`).join('')}</div></fieldset><div class="feedback" id="answer-feedback" role="status">${feedback(q,a)}</div><div class="actions">${state.position?btn('← Back','quiz-back','','secondary'):''}<button class="primary" id="quiz-next" type="submit" ${a===undefined?'disabled':''}>${state.position===QUIZ.questions.length-1?'See suggestions':'Continue →'}</button>${btn('Skip this question','skip-question','','quiet')}</div></form>`;
 }
@@ -125,28 +489,41 @@ function feedback(q,a){return a==='skip'?'Skipped. You can still browse every to
 function results(){const rec=QuizEngine.recommend();return intro('Guidance, not a grade','A place to start.',rec.length?'You told us what feels difficult. These topics match your selections—not a judgment about your teaching.':'No responses to match yet. You can answer a question or simply browse the library.')+`<section class="stack">${rec.map((t,i)=>`<div class="card ${t.tone}"><p class="result-rank">${i?'Also worth a look':'Start here, if it fits'}</p><h2>${escapeHTML(t.title)}</h2><p class="small">${escapeHTML(t.description)}</p><p class="small">Suggested because you selected this area in your check-in.</p><div class="actions">${btn('Explore these tips','filter',`data-id="${t.id}"`)}</div></div>`).join('')}</section><section class="notice">These suggestions are not a diagnosis. Use your judgment and follow your mentor, school, district, and university guidance.</section><div class="actions">${btn('Browse all tips','all-tips','','secondary')}${btn('Retake check-in','restart-quiz','','quiet')}</div>`}
 function notes(){
   const d=state.draft,noteIDs=Object.keys(state.notes),outcomes=['Helped','Not yet','Needs adjustment'];
-  return intro('Only for you','Try it. Make it your own.','A few words about what you tried can help you decide what to do next. Notes are optional and session-only.')+`<section class="card"><form id="note-form"><label class="field" for="note-tip">Attach this note to a tip</label><select id="note-tip" required><option value="">Choose a tip</option>${BANK.tips.map(t=>`<option value="${t.id}" ${d.tipId===t.id?'selected':''}>${escapeHTML(t.title)}</option>`).join('')}</select><label class="field" for="note-text">What did you try, and what happened?</label><textarea id="note-text" maxlength="2000" required aria-describedby="note-hint" placeholder="A short note to your future self…">${escapeHTML(d.text)}</textarea><p class="small" id="note-hint">Do not include names or identifying details about students or families.</p><fieldset style="margin-top:20px"><legend>How did it go? <span class="small">(optional)</span></legend><div class="chips">${outcomes.map((o,i)=>`<label class="chip"><input type="radio" name="outcome" value="${o}" ${d.outcome===o?'checked':''}> ${o}</label>`).join('')}</div></fieldset><div class="actions"><button class="primary" type="submit">Save private note</button><span class="save-state" id="draft-status">${d.text?'Draft kept in this session':''}</span></div></form></section><section><h2>Saved in this session · ${noteIDs.length}</h2><div class="stack">${noteIDs.length?noteIDs.map(id=>{const n=state.notes[id];return `<article class="card"><h3>${escapeHTML(tip(id).title)}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(n.text)}</p>${n.outcome?`<span class="tag">${escapeHTML(n.outcome)}</span>`:''}<div class="actions">${btn('Edit note','edit-note',`data-id="${id}"`,'secondary')}${btn('View tip','open-tip',`data-id="${id}"`,'quiet')}${btn('Delete','delete-note',`data-id="${id}"`,'quiet')}</div></article>`}).join(''):'<div class="notice">No saved notes yet. Start with a tip, or choose one above.</div>'}</div></section>`;
+  return intro('Only for you','Try it. Make it your own.',account.user?'Notes are optional. Click Save note to store a note in your account. Drafts stay only in this open page.':'A few words about what you tried can help you decide what to do next. Guest notes are optional and stay in this tab only.')+`<section class="card"><form id="note-form"><label class="field" for="note-tip">Attach this note to a tip</label><select id="note-tip" required><option value="">Choose a tip</option>${d.tipId&&!tip(d.tipId)?`<option value="${escapeHTML(d.tipId)}" selected>${escapeHTML(tipTitle(d.tipId))} (not currently in library)</option>`:''}${BANK.tips.map(t=>`<option value="${t.id}" ${d.tipId===t.id?'selected':''}>${escapeHTML(t.title)}</option>`).join('')}</select><label class="field" for="note-text">What did you try, and what happened?</label><textarea id="note-text" maxlength="2000" required aria-describedby="note-hint" placeholder="A short note to your future self…">${escapeHTML(d.text)}</textarea><p class="small" id="note-hint">Do not include names or identifying details about students or families.</p><fieldset style="margin-top:20px"><legend>How did it go? <span class="small">(optional)</span></legend><div class="chips">${outcomes.map((o,i)=>`<label class="chip"><input type="radio" name="outcome" value="${o}" ${d.outcome===o?'checked':''}> ${o}</label>`).join('')}</div></fieldset><div class="actions"><button class="primary" type="submit">${account.user?'Save note to my account':'Save note in this tab'}</button><span class="save-state" id="draft-status">${d.text?(account.user?'Unsaved draft — this page only':'Draft kept in this guest tab'):''}</span></div></form></section><section><h2>${account.user?'Saved to your account':'Saved in this guest tab'} · ${noteIDs.length}</h2><div class="stack">${noteIDs.length?noteIDs.map(id=>{const n=state.notes[id];return `<article class="card"><h3>${escapeHTML(tipTitle(id))}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(n.text)}</p>${n.outcome?`<span class="tag">${escapeHTML(n.outcome)}</span>`:''}<div class="actions">${btn('Edit note','edit-note',`data-id="${id}"`,'secondary')}${btn('View tip','open-tip',`data-id="${id}"`,'quiet')}${btn('Delete','delete-note',`data-id="${id}"`,'quiet')}</div></article>`}).join(''):'<div class="notice">No saved notes yet. Start with a tip, or choose one above.</div>'}</div></section>`;
 }
 function progress(){
-  const rec=QuizEngine.recommend(),notes=Object.keys(state.notes).length;
+  const rec=QuizEngine.recommend(),notes=Object.keys(state.notes).length,visited=availableVisited();
   const groups=[['Tip openings','tip_open'],['Quiz answers','quiz_answer'],['Notes saved','note_saved'],['Progress visits','dashboard_visit']].map(([label,event])=>({label,count:state.events.filter(e=>e.name===event).length}));
   const max=Math.max(1,...groups.map(x=>x.count));
-  return intro('Your session, at a glance','Your own little trail.','See what you have explored and pick up where you left off. There are no completion targets.')+`<section class="grid"><div class="card"><h2>What you’ve explored</h2><div class="stat"><div class="row"><span>Unique tips visited</span><strong>${state.visited.length} of ${BANK.tips.length}</strong></div><progress max="${BANK.tips.length}" value="${state.visited.length}" aria-label="Unique tips visited"></progress></div><div class="stat"><div class="row"><span>Check-in answered or skipped</span><strong>${answered()} of ${QUIZ.questions.length}</strong></div><progress max="${QUIZ.questions.length}" value="${answered()}" aria-label="Check-in answered or skipped"></progress></div><div class="row"><span>Private notes</span><strong>${notes} saved</strong></div><p class="small">${state.draft.text?'A note draft is also in progress.':'No unfinished note draft.'}</p></div><div class="card sage"><p class="eyebrow">Continue whenever you want</p><h2>${state.last?'Your last place is here.':'Start with what you need.'}</h2><p class="small">${state.last?'Return to the tip, check-in, or notes you last opened.':'Browse tips or try the optional check-in.'}</p><div class="actions">${btn(state.last?'Continue where I left off':'Browse tips',state.last?'resume':'all-tips')}</div></div></section>`+
+  return intro(account.user?'Your account, at a glance':'Your session, at a glance','Your own little trail.','See what you have explored and pick up where you left off. There are no completion targets.')+`<section class="grid"><div class="card"><h2>What you’ve explored</h2><div class="stat"><div class="row"><span>Unique tips visited</span><strong>${visited.length} of ${BANK.tips.length}</strong></div><progress max="${Math.max(1,BANK.tips.length)}" value="${visited.length}" aria-label="Unique tips visited"></progress></div><div class="stat"><div class="row"><span>Check-in answered or skipped</span><strong>${answered()} of ${QUIZ.questions.length}</strong></div><progress max="${QUIZ.questions.length}" value="${answered()}" aria-label="Check-in answered or skipped"></progress></div><div class="row"><span>Private notes</span><strong>${notes} saved</strong></div><p class="small">${state.draft.text?'An unsaved note draft is also in progress (this page only).':'No unfinished note draft.'}</p></div><div class="card sage"><p class="eyebrow">Continue whenever you want</p><h2>${state.last?'Your last place is here.':'Start with what you need.'}</h2><p class="small">${state.last?'Return to the tip, check-in, or notes you last opened.':'Browse tips or try the optional check-in.'}</p><div class="actions">${btn(state.last?'Continue where I left off':'Browse tips',state.last?'resume':'all-tips')}</div></div></section>`+
   (rec.length?`<section><h2>Your suggested topics</h2><div class="grid">${rec.map(topicCard).join('')}</div></section>`:'')+
-  `<section><h2>Visited tips</h2><div class="grid">${state.visited.length?state.visited.map(id=>tipCard(tip(id))).join(''):'<p class="muted">Open a tip to find it here later in this session.</p>'}</div></section><section class="card"><h2>Recorded session interactions</h2><p class="small">Counts of actions, not grades or measures of teaching quality.</p>${groups.map(g=>`<div class="barrow"><span>${g.label}</span><div class="track"><div class="fill" style="width:${g.count/max*100}%"></div></div><strong>${g.count}</strong></div>`).join('')}<p class="small">Up to 500 recent events are kept. Bars are scaled to the largest current count and may include repeat visits.</p></section><section class="notice"><strong>Session-only storage.</strong> Closing this tab normally ends the session; browser restore may preserve it. Clearing removes your BackPocket notes, answers, progress, and event history from this tab.</section><div class="actions">${btn('Clear my session','ask-clear','','secondary danger')}</div><div id="clear-confirm"></div>`;
+  `<section><h2>Visited tips</h2>${state.visited.length>visited.length?'<p class="small">Some previously visited tips are not yet in the connected library. Their history and notes are still kept.</p>':''}<div class="grid">${visited.length?visited.map(id=>tipCard(tip(id))).join(''):'<p class="muted">Open a tip to find it here in your history.</p>'}</div></section><section class="card"><h2>Recorded session interactions</h2><p class="small">Counts of actions, not grades or measures of teaching quality.</p>${groups.map(g=>`<div class="barrow"><span>${g.label}</span><div class="track"><div class="fill" style="width:${g.count/max*100}%"></div></div><strong>${g.count}</strong></div>`).join('')}<p class="small">Up to 500 recent events are kept. Bars are scaled to the largest current count and may include repeat visits.</p></section><section class="notice">${account.user?'<strong>Account storage.</strong> Saved notes and progress remain between visits. Drafts and interaction counts stay only in this open page. Check the saving status above before leaving. Sign out on shared devices.':'<strong>Guest session-only storage.</strong> Closing this tab normally ends the session; browser restore may preserve it. Clearing removes this tab’s guest notes, answers, progress, and event history.'}</section><div class="actions">${account.user?'':btn('Clear my guest session','ask-clear','','secondary danger')}</div><div id="clear-confirm"></div>`;
 }
 const ICONS={home:'<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/>',tips:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',notes:'<path d="M14 4H4v16h16V10M12 12l8-8 2 2-8 8-3 1Z"/>',progress:'<path d="M4 20V4M4 20h17M8 16v-4M13 16V8M18 16V5"/>'};
 function render(){
   const v=state.route.view,active=v==='detail'?'tips':v==='results'?'quiz':v;
   $('nav').innerHTML=[['home','Home'],['tips','Tips'],['quiz','Check-in'],['notes','Notes'],['progress','My Progress']].map(([id,label])=>`<button class="navbtn" data-action="go" data-view="${id}" ${active===id?'aria-current="page"':''}><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${ICONS[id]}</svg><span>${label}</span></button>`).join('')+'<p class="rail-note">A few useful ideas.<br>No extra homework.</p>';
-  $('main').innerHTML=({home,tips,detail,quiz,results,notes,progress})[v]();if(v==='tips')updateTips();storageNotice();
+  const paused=account.user&&!account.ready&&['notes','quiz','results','progress'].includes(v);
+  $('main').innerHTML=!authChecked?intro('One moment','Checking your sign-in…','Your saved account history will load before personal features are available.'):
+    paused?intro('Account history paused','Let’s load your saved history first.','Use Retry account load above if needed. You can still browse tips. Nothing will overwrite your account while loading is incomplete.'):
+    ({home,tips,detail,quiz,results,notes,progress})[v]();
+  if(authChecked&&v==='tips')updateTips();storageNotice();connectionNotice();accountNotice();setNoteBusy();
 }
-function editNote(id){if(!tip(id))return;const n=state.notes[id];if(state.draft.tipId!==id){if(state.draft.text&&!window.confirm('Replace the current unsaved draft with this tip’s note?'))return;state.draft={tipId:id,text:n?.text||'',outcome:n?.outcome||''}}go('notes')}
-function updateDraft(){state.draft={tipId:$('note-tip').value,text:$('note-text').value,outcome:$('note-form').querySelector('[name="outcome"]:checked')?.value||''};save();$('draft-status').textContent=storageOK?'Draft kept in this session':'Draft in memory only'}
+function editNote(id){if(!canPersonalAct()||noteBusy)return;if(!tip(id)&&!Object.prototype.hasOwnProperty.call(state.notes,id))return;const n=state.notes[id];if(state.draft.tipId!==id){if(state.draft.text&&!window.confirm('Replace the current unsaved draft with this tip’s note?'))return;state.draft={tipId:id,text:n?.text||'',outcome:n?.outcome||''}}go('notes')}
+function updateDraft(){if(!canPersonalAct()||noteBusy)return;state.draft={tipId:$('note-tip').value,text:$('note-text').value.slice(0,2000),outcome:$('note-form').querySelector('[name="outcome"]:checked')?.value||''};save();$('draft-status').textContent=account.user?'Unsaved draft — this page only':storageOK?'Draft kept in this guest tab':'Draft in memory only'}
 document.addEventListener('click',event=>{
   const external=event.target.closest('[data-external]');if(external)SessionTracker.record('external_link',external.dataset.external);
   const el=event.target.closest('[data-action]');if(!el)return;event.preventDefault();const a=el.dataset.action,id=el.dataset.id;
-  if(a==='go')go(el.dataset.view);
+  if(a==='open-account'){showAuth();return}
+  if(a==='close-auth'){if(!authBusy)$('auth-dialog').close();return}
+  if(a==='auth-mode'){if(!authBusy)showAuth(el.dataset.mode);return}
+  if(a==='resend-confirmation'){void resendConfirmation();return}
+  if(a==='sign-out'){void signOut();return}
+  if(a==='save-progress'){void flushProgress();return}
+  if(a==='retry-account'){if(account.user&&!account.ready)void loadAccount();return}
+  if(['start-quiz','restart-quiz','quiz-back','skip-question','edit-note','delete-note','ask-clear','clear'].includes(a)&&(!canPersonalAct()||noteBusy)){toast('Wait for your account or note request to finish first.');return}
+  if(a==='reload-tips')void refreshTips();
+  else if(a==='go')go(el.dataset.view);
   else if(a==='all-tips'){filter='all';query='';go('tips')}
   else if(a==='filter'){filter=id;query='';go('tips')}
   else if(a==='open-tip')go('detail',id);
@@ -158,23 +535,32 @@ document.addEventListener('click',event=>{
   else if(a==='quiz-back'){state.position=Math.max(0,state.position-1);go('quiz','question')}
   else if(a==='skip-question'){const q=QUIZ.questions[state.position];state.answers[q.id]='skip';SessionTracker.record('quiz_skip',q.id);advanceQuiz()}
   else if(a==='edit-note')editNote(id);
-  else if(a==='delete-note'){if(window.confirm('Delete this private note from this session?')){delete state.notes[id];if(state.draft.tipId===id)state.draft={tipId:'',text:'',outcome:''};SessionTracker.record('note_deleted',id);render();toast('Note deleted')}}
+  else if(a==='delete-note'){void deleteNote(id)}
   else if(a==='ask-clear'){$('clear-confirm').innerHTML='<div class="card sand" style="margin-top:18px"><h3>Remove this session’s activity?</h3><p>Your notes, answers, and progress cannot be recovered from this app after clearing.</p><div class="actions">'+btn('Yes, clear my session','clear','','secondary danger')+btn('Keep my session','cancel-clear','','quiet')+'</div></div>'}
   else if(a==='cancel-clear')$('clear-confirm').innerHTML='';
-  else if(a==='clear'){state=fresh();filter='all';query='';try{sessionStorage.removeItem(KEY)}catch{}save();render();toast('Your BackPocket session has been cleared')}
+  else if(a==='clear'){if(account.user){toast('Sign out before clearing guest activity. Account records were not changed.');return}state=fresh();filter='all';query='';try{sessionStorage.removeItem(KEY)}catch{}save();render();toast('Your BackPocket guest session has been cleared')}
 });
 function advanceQuiz(){if(state.position<QUIZ.questions.length-1){state.position++;go('quiz','question')}else go('results')}
 document.addEventListener('change',event=>{
+  if(!canPersonalAct()||noteBusy)return;
   if(event.target.matches('[name="answer"]')){const q=QUIZ.questions[state.position];state.answers[q.id]=Number(event.target.value);SessionTracker.record('quiz_answer',q.id);$('answer-feedback').textContent=feedback(q,state.answers[q.id]);$('quiz-next').disabled=false}
   if(event.target.id==='note-tip'){const id=event.target.value;if(id!==state.draft.tipId&&state.draft.text&&!window.confirm('Replace the current draft to switch tips?')){event.target.value=state.draft.tipId;return}const n=state.notes[id];state.draft={tipId:id,text:n?.text||'',outcome:n?.outcome||''};save();render()}
   if(event.target.name==='outcome')updateDraft();
 });
 document.addEventListener('input',event=>{if(event.target.id==='search'){query=event.target.value;updateTips()}if(event.target.id==='note-text')updateDraft()});
 document.addEventListener('submit',event=>{
+  if(event.target.id==='auth-form'){event.preventDefault();void submitAuth();return}
+  if(!canPersonalAct()||noteBusy){event.preventDefault();return}
   if(event.target.id==='quiz-form'){event.preventDefault();if(state.answers[QUIZ.questions[state.position].id]!==undefined)advanceQuiz()}
-  if(event.target.id==='note-form'){event.preventDefault();updateDraft();const d=state.draft;if(!tip(d.tipId)||!d.text.trim()){toast('Choose a tip and add a note first');return}state.notes[d.tipId]={text:d.text.trim(),outcome:d.outcome,updated:new Date().toISOString()};const id=d.tipId;state.draft={tipId:'',text:'',outcome:''};SessionTracker.record('note_saved',id);render();toast('Private note saved in this session')}
+  if(event.target.id==='note-form'){event.preventDefault();void saveNote()}
+});
+$('auth-dialog').addEventListener('cancel',event=>{if(authBusy)event.preventDefault()});
+window.addEventListener('beforeunload',event=>{
+  if(account.user&&(progressDirty||progressPromise||noteBusy||state.draft.text)){event.preventDefault();event.returnValue=''}
 });
 save();render();
+void refreshTips();
+startAuth();
 })();
 </script>
 </body>
