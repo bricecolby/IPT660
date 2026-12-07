@@ -1,5 +1,7 @@
 # Interview Preparation eLearning Module — C4 Diagrams
 
+> This file preserves the original conceptual proposal. See `IMPLEMENTED_ARCHITECTURE.md` for the current backend, database, account, assessment, and video-storage architecture.
+
 These are working diagrams based on the draft module and the initial C4 sketch. The repository contains learning content in JSON, but does not define a deployed website, LMS, identity provider, analytics service, database, or email integration. Technical details marked **TBD** need confirmation before these diagrams describe an implementation.
 
 ## System context

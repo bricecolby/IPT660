@@ -2,6 +2,8 @@
 
 A static learning prototype for international college students practicing U.S. job interviews. It includes lessons, sample job-search resources, video-recorded behavioral interview practice with playback, rubric-based self-reflection, a session dashboard, and a session reset.
 
+Project requirements, deliverable links, and completion evidence are documented in `../REQUIREMENTS_AND_DELIVERABLES.md`. The implemented system diagrams are in `../IMPLEMENTED_ARCHITECTURE.md`, and the final reflection is in `../FINAL_REFLECTION.md`.
+
 ## Run locally
 
 For accounts and saved recordings, run `npm start` from `../backend` and open `http://localhost:3000`. The backend creates the SQLite database automatically. See `../backend/README.md` for details.
