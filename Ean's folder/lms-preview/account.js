@@ -64,7 +64,7 @@
     window.INTERVIEW_READY_SIGNED_IN = editing;
     document.querySelector('.sidebar-note p').textContent = editing
       ? 'Practice at your own pace. Your profile, ratings, and finished recordings are saved to your account.'
-      : 'Practice at your own pace. Guest reflections and recordings stay in this browser session and are not permanently saved.';
+      : 'Practice at your own pace.';
   }
 
   async function loadSavedData() {
