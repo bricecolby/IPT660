@@ -44,38 +44,96 @@ const quizFeedbackByQuestion = new Map();
 let lessonModules = [];
 let moduleData;
 
+function renderRecovery() {
+  app.innerHTML = `
+    <div class="page-wrap auth-page">
+      <section class="auth-card" aria-label="Account recovery">
+        <aside class="auth-welcome">
+          <p class="auth-welcome-kicker">UTAH ONLINE SCHOOL</p>
+          <div class="auth-welcome-copy">
+            <h2>Need help getting back in?</h2>
+            <p>Your mentor tools and training are just a sign-in away.</p>
+          </div>
+          <p class="auth-welcome-footer">MENTOR LAUNCHPAD</p>
+        </aside>
+        <div class="auth-form-panel" aria-labelledby="recovery-title">
+          <p class="eyebrow">Account help</p>
+          <h1 id="recovery-title">Forgot username or password?</h1>
+          <p class="auth-description">Enter the email address associated with your account. This prototype does not send or store recovery requests.</p>
+
+          <form id="recovery-form">
+            <label for="recovery-email">Email address</label>
+            <input id="recovery-email" name="email" type="email" autocomplete="email" required>
+            <button class="button" type="submit">Continue</button>
+          </form>
+
+          <p id="recovery-message" class="recovery-message" role="status" aria-live="polite">
+            This is a demo. No recovery email was sent, and your information was not stored. Contact your administrator for help.
+          </p>
+          <button id="back-to-login" class="text-link" type="button">Back to sign in</button>
+        </div>
+      </section>
+    </div>
+  `;
+
+  const form = app.querySelector('#recovery-form');
+  const recoveryMessage = app.querySelector('#recovery-message');
+  recoveryMessage.remove();
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    form.replaceWith(recoveryMessage);
+  });
+
+  app.querySelector('#back-to-login').addEventListener('click', renderLogin);
+}
+
 function renderLogin() {
+  const primaryNav = document.querySelector('.primary-nav');
+  primaryNav.hidden = true;
   navButtons.forEach(button => {
     button.hidden = true;
   });
 
   const mentorLabel = document.querySelector('.session-mentor');
   mentorLabel.textContent = 'Not signed in';
+  mentorLabel.hidden = true;
   document.querySelector('.avatar').hidden = true;
 
   app.innerHTML = `
-    <div class="page-wrap">
-      <section class="content-panel login-panel" aria-labelledby="login-title">
-        <p class="eyebrow">UOS Mentor Launchpad</p>
-        <h1 id="login-title">Sign in</h1>
-        <p>Use the demo account to open your training dashboard.</p>
+    <div class="page-wrap auth-page">
+      <section class="auth-card" aria-label="Mentor sign in">
+        <aside class="auth-welcome">
+          <p class="auth-welcome-kicker">UTAH ONLINE SCHOOL</p>
+          <div class="auth-welcome-copy">
+            <h2>Welcome back.</h2>
+            <p>Find the guidance, tools, and resources to support your students and grow your mentoring practice.</p>
+          </div>
+          <p class="auth-welcome-footer">MENTOR LAUNCHPAD</p>
+        </aside>
+        <div class="auth-form-panel" aria-labelledby="login-title">
+          <p class="eyebrow">Mentor portal</p>
+          <h1 id="login-title">Sign in</h1>
+          <p class="auth-description">Sign in to access your mentor dashboard.</p>
 
-        <form id="login-form">
-          <label for="login-username">Username</label>
-          <input id="login-username" name="username" autocomplete="username" required>
+          <form id="login-form">
+            <label for="login-username">Username</label>
+            <input id="login-username" name="username" autocomplete="username" placeholder="Enter your username" required>
 
-          <label for="login-password">Password</label>
-          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
 
-          <p id="login-error" role="alert"></p>
-          <button class="button" type="submit">Sign in</button>
-        </form>
+            <p id="login-error" role="alert"></p>
+            <button class="button" type="submit">Sign in</button>
+          </form>
 
-        <p>Demo account: <code>demo</code> / <code>launchpad-demo</code></p>
+          <button id="forgot-login" class="text-link" type="button">Forgot username or password?</button>
+        </div>
       </section>
     </div>
   `;
 
+  app.querySelector('#forgot-login').addEventListener('click', renderRecovery);
   const form = app.querySelector('#login-form');
   const errorMessage = app.querySelector('#login-error');
 
@@ -101,7 +159,9 @@ function renderLogin() {
       }
 
       mentorLabel.textContent = result.displayName;
+      mentorLabel.hidden = false;
       document.querySelector('.avatar').hidden = false;
+      primaryNav.hidden = false;
       navButtons.forEach(button => {
         button.hidden = false;
       });
@@ -327,8 +387,7 @@ function emailSignatureSection(sectionId, resources = []) {
     s2: `<div class="lesson-content-group"><h3>Open the Signature settings</h3><ol class="lesson-route-list"><li>Sign in to your UOS Gmail account.</li><li>Select the <strong>gear icon</strong> in the upper-right corner.</li><li>Select <strong>Settings</strong>.</li><li>In General settings, scroll to the <strong>Signature</strong> section.</li></ol></div>${imageMarkup}`,
     s3: `<div class="lesson-content-group"><h3>Enter and save your signature</h3><ol class="lesson-route-list"><li>Enter the approved UOS signature information in the Signature section.</li><li>Select <strong>Save Changes</strong> before leaving Settings.</li></ol></div>
       <aside class="safety-note">The training tool does not automatically access or change your Gmail account.</aside>`,
-    s4: `<div class="lesson-content-group"><h3>Check that it worked</h3><ol class="lesson-route-list"><li>Open a new email message in Gmail.</li><li>Confirm that your signature appears.</li><li>Return to this module and complete the assignment checklist.</li></ol></div>
-      <aside class="safety-note">Do not enter your email password or other private account information into the training tool.</aside>`,
+    s4: `<div class="lesson-content-group"><h3>Check that it worked</h3><ol class="lesson-route-list"><li>Open a new email message in Gmail.</li><li>Confirm that your signature appears.</li><li>Return to this module and complete the assignment checklist.</li></ol></div>`,
   };
 
   return content[sectionId] || null;
@@ -449,6 +508,23 @@ function renderDashboard() {
   const completedModules = lessonModules.filter(module =>
     moduleIsComplete(module)
   ).length;
+  const progressSteps = lessonModules.map((module, index) => {
+    const completed = moduleIsComplete(module);
+    const started = !completed && moduleIsStarted(module);
+    const status = completed ? 'Completed' : started ? 'In progress' : 'Not started';
+
+    return `<li class="dashboard-progress-step ${completed ? 'complete' : started ? 'in-progress' : ''}" aria-label="Module ${index + 1}: ${status}">
+      <span class="dashboard-progress-marker" aria-hidden="true">${completed ? '✓' : index + 1}</span>
+      <span class="dashboard-progress-step-label">Module ${index + 1}</span>
+    </li>`;
+  }).join('');
+  const nextModule =
+    lessonModules.find(
+      module => !moduleIsComplete(module) && moduleIsStarted(module)
+    ) || lessonModules.find(module => !moduleIsComplete(module));
+  const nextStepDescription = nextModule
+    ? 'Your recommended next step is highlighted.'
+    : 'Revisit any module or quiz at any time.';
   const trainingComplete =
     lessonModules.length > 0 && completedModules === lessonModules.length;
 
@@ -456,23 +532,18 @@ function renderDashboard() {
     <div class="dashboard-header${trainingComplete ? ' training-complete' : ''}"${trainingComplete ? ' role="status"' : ''}>
       <p class="eyebrow">Dashboard</p>
       <h1>${trainingComplete ? 'Training complete!' : 'Ready to begin?'}</h1>
-      <p class="lead">${trainingComplete ? 'You’ve completed all modules and passed every quiz. You can revisit the lessons and quizzes anytime.' : 'Choose a module to start its lesson, complete the practice steps, then take the quiz.'}</p>
+      <p class="lead">${trainingComplete ? 'You’ve completed all modules and passed every quiz. You can revisit the lessons and quizzes anytime.' : 'Pick up where you left off or choose your next module below.'}</p>
     </div>
-    <section class="learning-path-card" aria-labelledby="learning-path-title">
-      <div class="learning-path-heading"><div><h2 id="learning-path-title">Your learning path</h2><p>Complete the practice checklist and score at least 4/5 on the quiz to finish each module.</p></div><span>${completedModules} of ${lessonModules.length} complete</span></div>
-      <div class="learning-path-track" style="--module-count:${lessonModules.length}">${lessonModules.map((module, index) => {
-        const completed = moduleIsComplete(module);
-        const started = !completed && moduleIsStarted(module);
-        const status = completed ? 'Completed' : started ? 'In progress' : 'Not started';
-
-        return `<div class="learning-path-step ${completed ? 'complete' : started ? 'in-progress' : ''}">
-          <span class="learning-path-marker" aria-hidden="true">${completed ? '✓' : index + 1}</span>
-          <div class="learning-path-copy"><small>Module ${index + 1}</small><strong>${module.title}</strong><span>${status}</span></div>
-        </div>`;
-      }).join('')}</div>
+    <section class="dashboard-progress-summary" aria-labelledby="progress-summary-title">
+      <div class="dashboard-progress-copy">
+        <p class="eyebrow">Learning progress</p>
+        <h2 id="progress-summary-title">${completedModules} of ${lessonModules.length} modules complete</h2>
+        <p>Complete every practice step and score at least 4/5 to finish a module.</p>
+      </div>
+      <ol class="dashboard-progress-track" aria-label="Module completion progress" style="--module-count:${lessonModules.length}">${progressSteps}</ol>
     </section>
     <section class="dashboard-lessons" aria-labelledby="lesson-practice-title">
-      <div class="dashboard-section-heading"><div><h2 id="lesson-practice-title">Lessons and practice tasks</h2><p>Choose a module to continue learning, practice, and check your understanding.</p></div><span class="module-count">${lessonModules.length} modules</span></div>
+      <div class="dashboard-section-heading"><div><h2 id="lesson-practice-title">Your modules</h2><p>${nextStepDescription}</p></div></div>
       <div class="dashboard-module-grid">${lessonModules.map((module, index) => {
           const progress = lessonProgress.get(module.moduleId);
           const viewed = viewedSectionCount(module, progress);
@@ -491,22 +562,29 @@ function renderDashboard() {
               ? quizPassed
                 ? 'Review quiz'
                 : 'Retake quiz'
-              : 'Start quiz';
+              : quizDone
+                ? 'Continue quiz'
+                : 'Start quiz';
+          const isNextModule = module.moduleId === nextModule?.moduleId;
+          const nextActionIsQuiz =
+            isNextModule &&
+            quizUnlocked &&
+            !quizPassed &&
+            taskDone >= taskCount(module);
           const icon = module.moduleId.includes('google-voice')
-            ? '☎'
+            ? '<svg viewBox="0 0 24 24"><path d="m7.1 3.5-2.5 1.3a2 2 0 0 0-1.1 2.1 18 18 0 0 0 13.6 13.6 2 2 0 0 0 2.1-1.1l1.3-2.5-4.1-2.5-2 2.2a13.6 13.6 0 0 1-5.7-5.7l2.2-2z"/></svg>'
             : module.moduleId.includes('mentor-expectations')
-              ? '◎'
-              : '✉';
+              ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>'
+              : '<svg viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="1.5"/><path d="m4 6 8 6.5L20 6"/></svg>';
 
-          return `<article class="dashboard-module-card">
-            <div class="dashboard-module-heading"><span class="module-icon" aria-hidden="true">${icon}</span><div><p class="module-sequence">Module ${index + 1}</p><h3>${module.title}</h3></div></div>
-            <p class="module-assignment-title">${module.assignments[0].title}</p>
+          return `<article class="dashboard-module-card${isNextModule ? ' next-module' : ''}">
+            <div class="dashboard-module-heading"><span class="module-icon" aria-hidden="true">${icon}</span><div><div class="module-card-meta"><p class="module-sequence">Module ${index + 1}</p>${isNextModule ? '<span class="next-module-label">Next up</span>' : ''}</div><h3>${module.title}</h3></div></div>
             <div class="module-progress-list">
               <div><span>Lesson</span><strong>${viewed ? `${viewed} of ${lessonSections(module).length} viewed` : 'Not started'}</strong></div>
               <div><span>Practice</span><strong>${taskDone} of ${taskCount(module)} steps</strong></div>
               <div><span>Quiz</span><strong>${quizUnlocked ? quizStatus : 'Locked · finish practice first'}</strong></div>
             </div>
-            <div class="module-actions"><button class="button" type="button" data-open-module="${module.moduleId}">${viewed ? 'Continue lesson' : 'Start lesson'}</button><button class="button secondary" type="button" data-open-quiz="${module.moduleId}" ${quizUnlocked ? '' : 'disabled'} aria-label="${quizUnlocked ? `${module.title} quiz` : `${module.title} quiz locked. Complete all practice steps to unlock it.`}">${quizActionLabel}</button></div>
+            <div class="module-actions"><button class="button${isNextModule && !nextActionIsQuiz ? '' : ' secondary'}" type="button" data-open-module="${module.moduleId}">${viewed ? 'Continue lesson' : 'Start lesson'}</button><button class="button${nextActionIsQuiz ? '' : ' secondary'}" type="button" data-open-quiz="${module.moduleId}" ${quizUnlocked ? '' : 'disabled'} aria-label="${quizUnlocked ? `${module.title} quiz` : `${module.title} quiz locked. Complete all practice steps to unlock it.`}">${quizActionLabel}</button></div>
           </article>`;
         }).join('')}</div>
     </section>
@@ -659,10 +737,6 @@ function renderLesson() {
     .replace(
       'The training tool does not automatically access or change your Gmail account.',
       '<span class="safety-note">The training tool does not automatically access or change your Gmail account.</span>'
-    )
-    .replace(
-      'Do not enter your email password or other private information into the training tool.',
-      '<span class="safety-note">Do not enter your email password or other private information into the training tool.</span>'
     );
 
   const structuredContent =
@@ -689,16 +763,12 @@ function renderLesson() {
   }).join('');
 
   const checklist = practiceSteps(moduleData);
-  const viewedSections = sections.filter(section =>
-    state.openedSections.has(section.sectionId)
-  ).length;
   const sectionPct = Math.round(((sectionIndex + 1) / sections.length) * 100);
 
   app.innerHTML = `<div class="page-wrap">
-    <div class="lesson-header"><p class="eyebrow">Lesson</p><h1>${moduleData.title}</h1><p class="lead">Follow the lesson, complete the practice task, then check your understanding.</p></div>
-    ${state.quizFinished ? `<section class="lesson-quiz-score" aria-label="Quiz score"><span>Quiz complete</span><strong>Score: ${state.correctAnswers.size} of ${moduleData.quizBank.length}</strong></section>` : ''}
+    <div class="lesson-header"><p class="eyebrow">Lesson</p><div class="lesson-heading-row"><h1>${moduleData.title}</h1>${state.quizFinished ? `<span class="lesson-quiz-status" aria-label="Quiz complete. Score ${state.correctAnswers.size} of ${moduleData.quizBank.length}."><span>Quiz complete</span><strong>${state.correctAnswers.size} of ${moduleData.quizBank.length}</strong></span>` : ''}</div><p class="lead">Follow the lesson, complete the practice task, then check your understanding.</p></div>
     <section class="lesson-stepper" aria-label="Lesson sequence">
-      <div class="lesson-stepper-heading"><div><h2>Lesson sections</h2><span>Section ${sectionIndex + 1} of ${sections.length}</span></div><span class="lesson-stepper-viewed">${viewedSections} viewed</span></div>
+      <div class="lesson-stepper-heading"><div><h2>Lesson sections</h2><span>Section ${sectionIndex + 1} of ${sections.length}</span></div></div>
       <div class="progress-track" role="progressbar" aria-label="Lesson sequence progress" aria-valuenow="${sectionIndex + 1}" aria-valuemin="1" aria-valuemax="${sections.length}"><div class="progress-fill" style="width:${sectionPct}%"></div></div>
       <div class="lesson-step-list">${sectionsHtml}</div>
     </section>
@@ -764,7 +834,7 @@ function renderQuiz() {
   const hasAnswered = state.answeredQuestions.has(question.questionId);
   const isCorrect = state.correctAnswers.has(question.questionId);
 
-  app.innerHTML = `<div class="page-wrap quiz-page"><p class="eyebrow">Quiz · ${moduleData.title} · Question ${state.quizIndex + 1}</p><h1>Check your understanding</h1>
+  app.innerHTML = `<div class="page-wrap quiz-page"><p class="eyebrow">Quiz · ${moduleData.title} · Question ${state.quizIndex + 1}</p><h1>Check your understanding</h1><p class="quiz-pass-note">A score of at least ${QUIZ_PASSING_SCORE}/${totalQuestions} is required to pass.</p>
     <section class="quiz-progress-block"><div class="progress-top"><h2>Question progress</h2><span class="progress-value">${state.quizIndex + 1} of ${totalQuestions} questions</span></div><div class="progress-track" role="progressbar" aria-label="Question progress" aria-valuenow="${state.quizIndex + 1}" aria-valuemin="0" aria-valuemax="${totalQuestions}"><div class="progress-fill" style="width:${questionPct}%"></div></div></section>
     <section class="quiz-card"><h2>${question.prompt}</h2>
     <div class="answer-list">${question.options.map((option, index) => {
@@ -856,12 +926,12 @@ function renderQuizResults() {
     ? score === total
       ? 'You got every question right.'
       : 'You passed the knowledge check.'
-    : `You need at least ${QUIZ_PASSING_SCORE} of ${total} correct to pass.`;
+    : 'You did not pass this time.';
   const resultSummary = passed
     ? 'You can revisit the lesson sections and review the setup steps whenever you need to.'
     : 'Review the lesson, then try the quiz again.';
 
-  app.innerHTML = `<div class="page-wrap"><div class="lesson-toolbar"><button class="back-link" type="button" data-action="lesson">← Back to lesson</button><span class="lesson-count">QUIZ COMPLETE · ${moduleData.title}</span></div><p class="eyebrow">${passed ? 'Nice work' : 'Keep practicing'}</p><h1>You finished the knowledge check.</h1><section class="quiz-card"><p class="results-score">${score} / ${total}</p><h2>${resultHeading}</h2><p class="results-summary">${resultSummary} Your quiz attempts have been saved.</p><div class="quiz-actions"><button class="button secondary" type="button" data-action="retry">Try quiz again</button><button class="button" type="button" data-action="lesson">Return to lesson</button></div></section></div>`;
+  app.innerHTML = `<div class="page-wrap"><div class="lesson-toolbar"><button class="back-link" type="button" data-action="lesson">← Back to lesson</button><span class="lesson-count">QUIZ COMPLETE · ${moduleData.title}</span></div><p class="eyebrow">${passed ? 'Nice work' : 'Keep practicing'}</p><h1>You finished the knowledge check.</h1><section class="quiz-card"><p class="results-score">${score} / ${total}</p><p class="quiz-pass-note">A score of at least ${QUIZ_PASSING_SCORE}/${total} is required to pass.</p><h2>${resultHeading}</h2><p class="results-summary">${resultSummary} Your quiz attempts have been saved.</p><div class="quiz-actions"><button class="button secondary" type="button" data-action="retry">Try quiz again</button><button class="button" type="button" data-action="lesson">Return to lesson</button></div></section></div>`;
 
   app.querySelectorAll('[data-action="lesson"]').forEach(button =>
     button.addEventListener('click', () => showLesson())

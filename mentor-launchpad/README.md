@@ -1,5 +1,20 @@
 # UOS Mentor Launchpad
 
-Static website for the UOS mentor onboarding prototype. Lesson JSON files live in the sibling `content/` folder in the IPT660 repository.
+UOS mentor onboarding prototype. Lesson JSON files live in the sibling `content/` folder in the IPT660 repository.
 
-To preview from the repository root, run `python3 -m http.server 8000` and open `http://localhost:8000/mentor-launchpad/`. The app loads the lesson modules from `../content/`.
+## Run locally
+
+From the repository root, install dependencies if needed with `npm install`, then start the app:
+
+```bash
+node server.js
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Demo sign-in
+
+- **Username:** `demo`
+- **Password:** `launchpad-demo`
+
+These credentials are for this local demo only. Do not reuse them for real accounts.
