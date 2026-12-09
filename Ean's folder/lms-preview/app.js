@@ -139,7 +139,7 @@
           <ul><li>Review interview expectations and professional communication.</li><li>Record answers to common and behavioral questions.</li><li>Play back your video and use a checklist to assess your response.</li><li>Reflect on what to practice before your next interview.</li></ul>
         </article>
         <article class="info-card"><h3>A note about work authorization</h3>
-          <p>This module offers practice in communicating professionally. It does not provide immigration or legal advice.</p>
+          <p>This module offers practice in communicating professionally. It only offers public immigration information, it does not provide legal advice.</p>
           <div class="notice">For guidance about your individual situation, contact your campus international student office or a qualified professional.</div>
         </article>
       </section>`;
