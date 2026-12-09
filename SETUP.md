@@ -32,3 +32,26 @@ Use the following demo account on the sign-in page:
 - **Password:** `demo123`
 
 These credentials are for this local demo only. Do not reuse them for real accounts.
+# Run every project at once (presentation mode)
+
+From the repo root:
+
+```bash
+npm install
+npm run demo
+```
+
+This starts each project's backend and routes them all through port 8000:
+
+| Project | URL |
+| --- | --- |
+| Project picker | http://localhost:8000 |
+| Mentor Launchpad | http://mentor.localhost:8000 |
+| Interview Ready (Ean) | http://ean.localhost:8000 |
+| GroupFruit (Mary) | http://groupfruit.localhost:8000 |
+| Back Pocket | http://backpocket.localhost:8000 |
+
+- Use Chrome, Edge, or Firefox; they resolve `*.localhost` automatically.
+- Backends run on ports 3000–3002 behind the router; those ports and 8000 must be free. Set `DEMO_PORT` to move the router.
+- Back Pocket loads its content from Supabase, so it needs internet.
+- Each project's terminal output is prefixed with its name. Ctrl+C stops everything.
