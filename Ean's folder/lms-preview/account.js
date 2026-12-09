@@ -148,6 +148,7 @@
 
       if (!user && mode === 'reset-confirm') {
         if (form.elements.password.value !== form.elements.confirmPassword.value) throw new Error('New passwords do not match');
+        const resetEmail = form.elements.email.value.trim();
         await request('/api/password-reset/confirm', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -159,8 +160,10 @@
         });
         form.reset();
         mode = 'login';
+        form.elements.email.value = resetEmail;
         showMode();
         message.textContent = 'Password reset. Sign in with your new password.';
+        form.elements.password.focus();
         return;
       }
 
