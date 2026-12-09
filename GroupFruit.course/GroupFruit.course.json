@@ -1,0 +1,441 @@
+{
+  "moduleId": "groupfruit-Tester-role",
+  "title": "GroupFruit — Chapter 8: The Tester Role",
+  "audience": "Elementary school teachers",
+  "learningOutcomes": [
+    "Identify the primary function of the Tester role.",
+    "Describe how Testers raise concerns without making ad hominem attacks.",
+    "Explain the value of divergent voices in group decision-making.",
+    "Recognize groupthink and problems the Tester role may alleviate.",
+    "Apply Tester behaviors to classroom group-learning situations."
+  ],
+  "sections": [
+    {
+      "sectionId": "s1",
+      "heading": "Introduction: What Teachers Already Know",
+      "body": "The Tester provides evaluation. Testers ask essential questions about who, what, when, where, and why. They identify risks, warn of potential problems, consider costs and logistics, and help protect people from unintended consequences. Effective Testers improve ideas rather than attack people.",
+      "images": [
+        {
+          "src": "tester page image 1.png",
+          "alt": "A raspberry character notices a danger sign and helps another character out of a strong current, illustrating how a Tester identifies risks."
+        }
+      ],
+      "priorKnowledgePrompt": "Think of a time when someone in a group identified a problem that others had overlooked."
+    },
+    {
+      "sectionId": "s2",
+      "heading": "Role Functions",
+      "body": "The Tester is a task role any group member can take up; it is not a fixed person or a license to criticize everything. Testers check whether an idea can work as intended, look for missing information and foreseeable problems, weigh advantages and disadvantages, and consider practical details and effects on others. They speak honestly about concerns and share relevant experience. They criticize plans and ideas, not people: they do not insult, gossip, or keep concerns to themselves by muttering privately. They raise concerns respectfully and help the group examine them.",
+      "topics": [
+        {
+          "title": "Avoiding Ad Hominem Attacks",
+          "body": "A Tester questions the plan rather than judging the people who proposed it. Ask specific questions, explain the concern, and listen to the response. Respectful disagreement is part of testing an idea; personal attacks, gossip, and muttered complaints are not."
+        },
+        {
+          "title": "Groupthink",
+          "body": "Groupthink is a risk when pressure to stay in agreement discourages members from examining a choice carefully. Warning signs described by Irving Janis include an illusion of invulnerability; belief in the group’s inherent morality; collective rationalization; stereotypes of people outside the group; direct pressure on dissenters; self-censorship; an illusion of unanimity; and self-appointed mindguards who shield the group from contrary information. These are warning signs, not a diagnosis by themselves. A Tester can invite questions about alternatives, risks, missing information, and who may be affected, while the group makes its decision.",
+          "video": {
+            "embedUrl": "https://www.youtube.com/embed/CWEvJciU0Zc",
+            "url": "https://www.youtube.com/watch?v=CWEvJciU0Zc",
+            "provider": "YouTube",
+            "title": "Groupthink — A Short Introduction"
+          }
+        },
+        {
+          "title": "Value of the Divergent Voice",
+          "body": "A group needs room for a member to raise a different view, especially when most people seem to agree. Listen to the concern before moving ahead. A concern may reveal a risk, a missing perspective, or a way to improve the plan; it does not automatically mean the plan must be rejected."
+        },
+        {
+          "title": "Challenger Example",
+          "body": "This short dramatized example shows how groupthink affected decision-making around the Space Shuttle Challenger disaster.",
+          "video": {
+            "embedUrl": "https://www.youtube.com/embed/USJ8OSIjhvk",
+            "url": "https://www.youtube.com/watch?v=USJ8OSIjhvk",
+            "provider": "YouTube",
+            "title": "Groupthink and the Challenger Disaster",
+            "description": "A theatrical representation of groupthink based on the events surrounding the Challenger disaster.",
+            "source": "https://www.thevirtualleadershiplab.com/2019/08/tvll-017-groupthink.html"
+          }
+        }
+      ],
+      "images": [
+        {
+          "src": "tester page image 2.png",
+          "alt": "A raspberry character examines a clue with a magnifying glass, illustrating evaluation and careful questions."
+        }
+      ]
+    },
+    {
+      "sectionId": "s3",
+      "heading": "What Happens When the Tester Role Is Neglected",
+      "body": "When a group does not test its ideas, it may overlook disadvantages, missing information, practical steps, or effects on people affected by the plan. Members may mistake silence for agreement and commit before checking whether the plan is safe or workable. Problems discovered later can take more time and effort to address. Asking careful questions cannot guarantee a good decision, but it gives the group a chance to examine concerns and reduce avoidable risks before acting."
+    },
+    {
+      "sectionId": "s4",
+      "heading": "Problems the Tester Role Alleviates",
+      "body": "The Tester helps a group slow down at useful moments and check the quality of its plan. Testers ask whether an idea will do what the group intends, what may be missing, what the disadvantages are, and what effects the choice may have on others. They ask practical questions about who will do what, when, and where; bring in relevant experience; and help compare tradeoffs. After concerns have been clearly heard, the group can decide what to change, how to reduce a risk, or which workable option to choose. Repeating a concern without adding information may not help, but the group should not silence a concern simply because it is inconvenient.",
+      "images": [
+        {
+          "src": "tester page image 3.png",
+          "alt": "A raspberry character holds a shield, illustrating how the Tester role can help protect a group from overlooked risks."
+        }
+      ]
+    },
+    {
+      "sectionId": "s5",
+      "heading": "Summary",
+      "body": "The Tester helps a group evaluate ideas by asking essential questions, looking for missing information and risks, considering practical concerns, and weighing advantages and disadvantages. Any group member can take up this role. Effective Testers speak honestly and respectfully, focus criticism on ideas rather than people, and make room for divergent concerns to be considered before the group acts."
+    },
+    {
+      "sectionId": "s6",
+      "heading": "Brief Quiz",
+      "body": "Complete five questions about the Tester role. Optional gentle practice prompts let you try voicing concerns respectfully.",
+      "quizBankReference": "quizBank",
+      "scenarioPractice": {
+        "examples": [
+          "I know all of you like this idea, but I feel worried about it.",
+          "What if it rains?",
+          "What effect will this have on people in wheelchairs?",
+          "I do not feel this is safe.",
+          "Before we decide, let's figure out how much it would cost."
+        ],
+        "instructions": "Read each situation and practice raising the concern respectfully. These examples are for reflection and are not graded.",
+        "title": "Practice a gentle Tester voice"
+      }
+    },
+    {
+      "sectionId": "s7",
+      "heading": "Pertinent Frameworks, Strategies, and Tools",
+      "body": "Explore research-based resources that may help teachers incorporate the Tester role into group-learning activities.",
+      "resources": [
+        {
+          "resourceId": "r1",
+          "title": "Conflict Contract Tool",
+          "authors": "Wenzl & Svihla",
+          "description": "PLACEHOLDER: Add a verified description of the tool and its classroom application.",
+          "doi": "PLACEHOLDER_DOI_URL",
+          "externalLink": "PLACEHOLDER_RESOURCE_URL"
+        }
+      ]
+    },
+    {
+      "sectionId": "s8",
+      "heading": "Peer-Reviewed Literature",
+      "body": "Explore research relevant to the Tester role.",
+      "sources": [
+        {
+          "sourceId": "source1",
+          "citation": "PLACEHOLDER_FULL_CITATION",
+          "doi": "PLACEHOLDER_DOI_URL",
+          "summary": "PLACEHOLDER",
+          "researchFindings": "PLACEHOLDER",
+          "significance": "PLACEHOLDER",
+          "applicationAndEngagingActivities": "PLACEHOLDER",
+          "examples": "PLACEHOLDER"
+        }
+      ]
+    }
+  ],
+  "quizBank": [
+    {
+      "questionId": "q1",
+      "prompt": "What is the primary function of the Tester role?",
+      "options": [
+        "Evaluate ideas, identify risks, and ask essential questions",
+        "Document assignments and deadlines",
+        "Keep the group focused on its agenda",
+        "Generate as many new ideas as possible"
+      ],
+      "correctAnswer": "Evaluate ideas, identify risks, and ask essential questions",
+      "feedback": {
+        "correct": "Correct. The Tester provides evaluation, identifies potential problems, and asks essential questions.",
+        "incorrect": "The Tester focuses on evaluating ideas and anticipating risks rather than documenting tasks, directing meetings, or primarily generating ideas."
+      },
+      "chapterReferences": [
+        {
+          "label": "Review Role Functions",
+          "sectionId": "s2"
+        }
+      ]
+    },
+    {
+      "questionId": "q2",
+      "prompt": "Which behavior demonstrates an effective Tester?",
+      "options": [
+        "Honestly voices concerns about an idea",
+        "Points out everyone's failings",
+        "Cannot get along with other group members",
+        "Refuses to compromise"
+      ],
+      "correctAnswer": "Honestly voices concerns about an idea",
+      "feedback": {
+        "correct": "Yes! Wise group members will listen to the divergent voice.",
+        "incorrect": "The most effective Tester also uses the Unifier role while pointing out hazards, inconsistencies, and missing information."
+      },
+      "chapterReferences": [
+        {
+          "topicTitle": "Avoiding Ad Hominem Attacks",
+          "label": "Review constructive Tester behavior",
+          "sectionId": "s2"
+        },
+        {
+          "topicTitle": "Value of the Divergent Voice",
+          "label": "Review the value of a divergent voice",
+          "sectionId": "s2"
+        }
+      ]
+    },
+    {
+      "questionId": "q3",
+      "prompt": "Why is a divergent voice valuable during group decision-making?",
+      "options": [
+        "It can reveal risks or missing information that others overlooked",
+        "It ensures the group always reaches a unanimous decision",
+        "It eliminates the need to consider other viewpoints",
+        "It guarantees that every proposed idea is incorrect"
+      ],
+      "correctAnswer": "It can reveal risks or missing information that others overlooked",
+      "feedback": {
+        "correct": "Correct. A divergent voice can help a group examine assumptions and identify potential problems.",
+        "incorrect": "A divergent voice is valuable because it may reveal overlooked risks, concerns, or information. Its purpose is not to guarantee agreement or reject every idea."
+      },
+      "chapterReferences": [
+        {
+          "topicTitle": "Value of the Divergent Voice",
+          "label": "Review the value of a divergent voice",
+          "sectionId": "s2"
+        }
+      ]
+    },
+    {
+      "questionId": "q4",
+      "prompt": "Which situation best illustrates groupthink?",
+      "options": [
+        "Members avoid expressing doubts because they want the group to agree",
+        "Members respectfully examine competing ideas",
+        "Members ask questions about possible risks",
+        "Members invite someone to challenge their assumptions"
+      ],
+      "correctAnswer": "Members avoid expressing doubts because they want the group to agree",
+      "feedback": {
+        "correct": "Correct. Groupthink can occur when pressure for agreement discourages critical examination of a decision.",
+        "incorrect": "Groupthink involves pressure toward agreement that can suppress doubts or alternative viewpoints. Respectful questioning helps counter that pressure."
+      },
+      "chapterReferences": [
+        {
+          "topicTitle": "Groupthink",
+          "label": "Review Groupthink",
+          "sectionId": "s2"
+        }
+      ]
+    },
+    {
+      "questionId": "q5",
+      "prompt": "A group of elementary school students is planning an outdoor activity. One student asks, 'What if it rains?' Which response best supports the Tester role?",
+      "options": [
+        "Consider the risk and develop an alternative plan",
+        "Ignore the concern so the group can finish quickly",
+        "Tell the student to stop criticizing the group",
+        "Cancel the activity without discussing alternatives"
+      ],
+      "correctAnswer": "Consider the risk and develop an alternative plan",
+      "feedback": {
+        "correct": "Correct. The Tester identifies risks and practical concerns. Considering an alternative plan allows the group to respond constructively.",
+        "incorrect": "The Tester's question identifies a possible problem. The group can evaluate that risk and consider alternatives rather than dismissing the concern or reacting without discussion."
+      },
+      "chapterReferences": [
+        {
+          "label": "Review Tester risks and practical concerns",
+          "sectionId": "s1"
+        },
+        {
+          "label": "Review identifying risks and consequences",
+          "sectionId": "s2"
+        }
+      ]
+    }
+  ],
+  "roleTheme": "Raspberry Triage & Trust Evaluation",
+  "views": [
+    {
+      "contentSectionIds": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "images": [
+        {
+          "src": "tester page image 1.png",
+          "alt": "Primary Chapter 8 image: a raspberry character notices a danger sign and helps another character out of a strong current.",
+          "placement": "prominent chapter image"
+        },
+        {
+          "src": "tester page image 2.png",
+          "alt": "A raspberry character uses a magnifying glass to examine a clue.",
+          "placement": "Role Functions supporting image"
+        },
+        {
+          "src": "tester page image 3.png",
+          "alt": "A raspberry character holds a shield.",
+          "placement": "supporting image"
+        },
+        {
+          "src": "image for many pages raspberry 1 .png",
+          "alt": "Pink raspberry character in the course palette.",
+          "placement": "recurring accent image"
+        }
+      ],
+      "label": "Chapter 8 View",
+      "actions": [
+        {
+          "label": "Go to Quiz",
+          "targetViewId": "quiz"
+        }
+      ],
+      "title": "Chapter 8: The Tester Role",
+      "viewId": "chapter"
+    },
+    {
+      "label": "Quiz View",
+      "actions": [
+        {
+          "label": "Go to Dashboard",
+          "targetViewId": "dashboard"
+        }
+      ],
+      "introduction": "Answer five ungraded questions about the Tester role. Feedback guides you to the related Chapter 8 information.",
+      "viewId": "quiz",
+      "title": "Brief Quiz",
+      "images": [
+        {
+          "src": "tester page image 2.png",
+          "alt": "A raspberry character uses a magnifying glass to examine a clue.",
+          "placement": "quiz introduction image"
+        },
+        {
+          "src": "image for many pages raspberry 1 .png",
+          "alt": "Pink raspberry character in the course palette.",
+          "placement": "recurring accent image"
+        }
+      ],
+      "scenarioPracticeReference": "s6.scenarioPractice",
+      "questionBankReference": "quizBank"
+    },
+    {
+      "images": [
+        {
+          "src": "tester page image 3.png",
+          "alt": "A raspberry character holds a shield.",
+          "placement": "Dashboard supporting image"
+        },
+        {
+          "src": "image for many pages raspberry 1 .png",
+          "alt": "Pink raspberry character in the course palette.",
+          "placement": "recurring accent image"
+        }
+      ],
+      "label": "Dashboard",
+      "sessionData": [
+        "answers",
+        "scores",
+        "feedback",
+        "recommendedChapterSections"
+      ],
+      "recommendationRule": "For each missed answer, show its feedback and the linked Chapter 8 section or topic from the associated chapterReferences.",
+      "title": "Quiz Results & Needed Instruction",
+      "actions": [
+        {
+          "label": "Return to Chapter 8",
+          "targetViewId": "chapter"
+        }
+      ],
+      "viewId": "dashboard"
+    },
+    {
+      "viewId": "practical-application",
+      "label": "Picking Fruit",
+      "title": "Picking fruit to eat: Quick access to practical application in the classroom",
+      "introduction": "Describe a classroom issue to search Chapter 8, quiz content, and other learner-facing information in this prototype.",
+      "searchScope": [
+        "Chapter 8 content and topics",
+        "Quiz questions, answers, and feedback",
+        "Learner-facing course view descriptions",
+        "Curated links added to this view"
+      ],
+      "linkPlaceholder": {
+        "label": "Classroom application links",
+        "message": "More classroom application sources can be added here.",
+        "links": [
+          {
+            "title": "Lo, J. C. (2025). Learning to talk and listen in elementary social studies: Exploring a third-grade teacher's decision to use classroom talk for community building. Democracy & Education, 33(1), Article 5.",
+            "url": "https://doi.org/10.65214/2164-7992.1707",
+            "description": "Case study of third-grade social studies. The teacher introduces a social studies topic, followed by group discussions.",
+            "troubleshooting": "How to get quiet students to discuss their viewpoints.",
+            "summary": "This case study uses discursive talk to teach empathy. The teacher allows pairs and small groups of students to discuss topics such as Global Connections, Migration and Movement, and the 20th-Century Civil Rights Movement.",
+            "researchFindings": "Discursive talk increases empathy and combats false information.",
+            "significance": "Teachers can impact echo-chamber misinformation. This method can help students see other points of view, practice mutual concern while working through conflicts, and understand fairness and justice.",
+            "application": "The teacher introduces a primary source to the class. Then students discuss the information in pairs or small groups.",
+            "caveat": "This approach requires an open, cohesive classroom environment and a compassionate teacher who encourages students to speak. Teachers must be aware of and honor parental directives, use diplomacy, and allow students to explore peers' lived realities and respond to their curiosity about current issues.",
+            "examples": "The case study specifically mentions read-aloud materials, primary source documents, content information, lesson plan outlines, worksheets, activities, and discussion prompt packages in an online format so a teacher could log into the curriculum and ‘run through’ the lesson deck with students (p. 6)."
+          },
+          {
+            "title": "Hirokawa, R. Y., & Scheerhorn, D. R. (1985). The functions of argumentation in group deliberation. In J. R. Cox, M. O. Sillars, & G. B. Walker (Eds.), Argument and social practice: Proceedings of the Fourth SCA/AFA Conference on Argumentation (pp. 737–746). Speech Communication Association.",
+            "url": "https://files.eric.ed.gov/fulltext/ED261450.pdf#page=381",
+            "description": "A conceptual essay about the different ways arguments can function during group deliberation and decision-making.",
+            "troubleshooting": "When group members treat disagreement only as persuasion or a contest, they may miss how arguments can clarify choices, build shared understanding, shape group norms, and affect relationships.",
+            "summary": "The authors review two established functions of group argument—advocacy, or influencing opinions, and discovery, or developing shared understanding—and propose five additional functions: clarification, unification, relationship management, norming, and impression management. They emphasize that one argument can serve several functions at the same time.",
+            "researchFindings": "Conceptual contribution, not empirical findings: the essay offers a framework for understanding seven functions of group argumentation. The authors call for empirical research to validate the framework and examine how argument forms and functions relate to decision outcomes.",
+            "significance": "The framework helps readers examine more than whether an argument persuades. Arguments may clarify the pros and cons of options, reveal reasons behind preferences, establish discussion norms, or influence relationships and consensus. This connects to the Tester role’s attention to evaluating ideas and how a group considers them.",
+            "application": "Classroom application idea (inference): After a group discussion, ask students what a comment did. Did it clarify an option, present a reason for or against it, help the group reach shared understanding, set a discussion norm, or affect a relationship? Then ask whether the comment helped the group examine its decision.",
+            "caveat": "This is a conceptual framework, not a tested classroom intervention. The authors note that the proposed functions need empirical validation and that more research is needed to connect argument functions with decision outcomes. An argument can serve several functions at once and does not automatically improve a decision.",
+            "examples": "The essay explains that arguments for or against alternatives can clarify their pros and cons; supporting or opposing another member’s suggestion can affect relationships; and early arguments can model the discussion practices other group members use later."
+          },
+          {
+            "title": "Kagan Structure: Pairs Compare",
+            "url": "https://www.kaganonline.com/free_articles/dr_spencer_kagan/292/Structures-for-Standards",
+            "description": "Kagan’s Pairs Compare structure has pairs generate possible answers, compare them with another pair, and work together to produce additional answers. The source connects the structure with comparing, analyzing, and evaluating information.",
+            "troubleshooting": "If students list ideas without examining them, give them a clear evaluation question and specific roles or turn-taking. Remind students to question the plan rather than criticize a classmate.",
+            "summary": "Pairs first generate ideas or answers, then compare their responses with another pair and build on the combined list. Kagan’s article gives an example of comparing advantages and disadvantages and discusses evaluation and compare/contrast skills.",
+            "researchFindings": "The linked Kagan article describes the structure and its intended learning skills; it does not report a study testing this specific Tester-role classroom adaptation.",
+            "significance": "This structure can give students a concrete way to look for missing information, compare tradeoffs, and consider more than one plan before deciding. Connecting it to the Tester role is a classroom application idea, not a finding claimed by the source.",
+            "application": "Classroom application idea (adaptation): Ask each pair to plan an outdoor class activity. Have them list what the plan needs to work, one advantage, one disadvantage, a possible risk, and anyone who may be affected. Pairs compare lists with another pair, add overlooked details, and revise their plan. Invite students to raise concerns respectfully and focus on the plan, not the people.",
+            "caveat": "Pairs Compare organizes idea generation and comparison; by itself, it does not guarantee that every risk will be found, that all students feel safe disagreeing, or that the group will make a good decision. The teacher should make space for unresolved concerns instead of treating agreement as proof that a plan is sound.",
+            "examples": "Tester prompts for the activity: Will this plan do what we intend? What might be missing? What are its advantages and disadvantages? What could happen if the weather changes? Who might need a different way to participate?"
+          },
+          {
+            "title": "Kagan Structure: Timed Pair Share",
+            "url": "https://www.kaganonline.com/catalog/Instant_Engagement/pair_structures_demo.php",
+            "description": "Kagan describes Timed Pair Share as an open-ended discussion structure: partners take turns speaking for a set time while the other listens, then they switch.",
+            "troubleshooting": "If only a few students usually voice concerns in whole-class discussion, a timed turn for each partner can give both students a chance to explain their thinking. Provide quiet think time and a prompt before partners begin.",
+            "summary": "Partners take turns responding to an open-ended prompt for a predetermined time, with one partner listening while the other speaks. They then switch roles.",
+            "researchFindings": "The linked Kagan page describes how to use the structure; it does not report a study testing this specific Tester-role classroom adaptation.",
+            "significance": "The turn-taking format can help students practice voicing a concern and listening to another viewpoint before a group evaluates a plan. This connection to the Tester role is an instructional adaptation.",
+            "application": "Classroom application idea (adaptation): Before a group commits to a plan, give students quiet think time. Partner A uses one Tester prompt to explain a concern while Partner B listens; then they switch. Ask each student to paraphrase the partner’s concern before the pair decides what information the group still needs.",
+            "caveat": "Equal speaking time does not guarantee that students will disagree, share a concern, or feel comfortable doing so. Use a respectful prompt, allow students to pass or write first when appropriate, and make clear that partners are evaluating the idea rather than each other.",
+            "examples": "Prompts: What might we be forgetting? What is one disadvantage of this plan? What could affect whether it works? What experience or information should the group consider before deciding?"
+          },
+          {
+            "title": "What Works Clearinghouse. (2010). Improving Reading Comprehension in Kindergarten Through 3rd Grade: Recommendation 3, Guide students through focused, high-quality discussion on the meaning of text.",
+            "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/14",
+            "description": "A WWC practice guide for kindergarten through third grade. Recommendation 3 offers guidance for planning and leading discussions that help students explore the meaning of a text.",
+            "troubleshooting": "When younger students are new to group discussion, model respectful questions and responses, use short and clearly structured discussions, provide prompts or visual supports, and gradually give students more responsibility.",
+            "summary": "For a critique-and-evaluate discussion, the guide suggests using a text with a dilemma students may view differently. Students explain their views with details from the text. It also recommends higher-order and follow-up questions and structured small-group discussion, with roles such as asking questions or keeping the group on task.",
+            "researchFindings": "The guide rates Recommendation 3 as minimal evidence for improving K–3 reading comprehension. It does not establish that this activity teaches the Tester role or improves group decisions.",
+            "significance": "The activity directly practices several Tester behaviors: checking reasons and evidence, noticing concerns, considering another viewpoint, and evaluating whether an explanation or choice makes sense. This connection to the Tester role is an instructional application of the guide.",
+            "application": "Classroom application idea (adaptation): Read a short story or scenario with a decision students could reasonably disagree about. Have each student mark one detail that supports a choice and one question or concern. In a brief, structured discussion, assign roles such as question-poser and evidence-finder. Ask the group to identify a disadvantage or missing detail and suggest one way to improve the plan.",
+            "caveat": "This is a reading-comprehension practice guide, not a study of the Tester role. The evidence rating for its discussion recommendation is minimal, so present this as a promising classroom activity rather than a proven method for improving group decision-making.",
+            "examples": "Tester prompts: What detail supports that choice? What might be missing? What concern would you want the group to check? Does the character’s plan work as intended? What could the character change to address the disadvantage?"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "label": "Return to Chapter 8",
+          "targetViewId": "chapter"
+        }
+      ]
+    }
+  ]
+}

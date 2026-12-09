@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#228B22">
+    <meta name="description" content="An ungraded Chapter 8 learning module about the Tester role, with a quiz, classroom application search, and session-only feedback.">
+    <title>GroupFruit | Chapter 8: The Tester Role</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+    <script src="feedback-form.js" defer></script>
+  </head>
+  <body data-module-id="groupfruit-Tester-role">
+    <header class="site-header">
+      <a class="brand" href="#chapter-view" data-nav-view="chapter" aria-label="GroupFruit, Chapter 8">
+        <img src="image%20for%20many%20pages%20raspberry%201%20.png" alt="" class="brand-mark">
+        <span><strong>GroupFruit</strong><small>Chapter 8 · The Tester Role</small></span>
+      </a>
+      <nav class="view-nav" aria-label="Course views">
+        <a class="button secondary" href="#chapter-view" data-nav-view="chapter" aria-current="page">Chapter 8</a>
+        <a class="button secondary" href="#quiz-view" data-nav-view="quiz">Quiz</a>
+        <a class="button secondary" href="#dashboard-view" data-nav-view="dashboard">Dashboard</a>
+        <a class="button secondary" href="#practical-application-view" data-nav-view="practical-application">Picking Fruit</a>
+      </nav>
+    </header>
+
+    <main id="app-main" tabindex="-1" data-course-source="./GroupFruit.course.json">
+      <section class="loading-state" aria-live="polite">Loading Chapter 8…</section>
+    </main>
+
+    <footer class="site-footer">
+      <span>GroupFruit · Chapter 8: The Tester Role</span>
+      <span class="session-note">Responses and progress are for this session only.</span>
+      <button class="button secondary feedback-open" type="button" data-open-feedback>Share feedback</button>
+      <a class="admin-entry" href="/admin">Course owner</a>
+    </footer>
+
+    <dialog id="feedback-dialog" class="feedback-dialog" aria-labelledby="feedback-title">
+      <form id="feedback-form" class="feedback-form">
+        <div class="feedback-form__heading">
+          <div><p class="eyebrow">Help improve this course</p><h2 id="feedback-title">Share feedback</h2></div>
+          <button class="dialog-close" type="button" aria-label="Close feedback form" data-close-feedback>×</button>
+        </div>
+        <p>Choose what your feedback is about and where in the course it applies.</p>
+
+        <label for="feedback-type">Feedback type <span aria-hidden="true">*</span></label>
+        <select id="feedback-type" name="feedbackType" required>
+          <option value="">Choose a type</option>
+          <option value="design-usability">Design or usability</option>
+          <option value="content-question">Course content or learning question</option>
+          <option value="missing-resources">Missing literature or resources</option>
+          <option value="technical-issue">Technical issue</option>
+          <option value="other">Other</option>
+        </select>
+        <div class="conditional-field" id="other-type-field" hidden>
+          <label for="other-feedback-type">What type of feedback is it? <span aria-hidden="true">*</span></label>
+          <input id="other-feedback-type" name="otherFeedbackType" type="text" maxlength="80" autocomplete="off">
+        </div>
+
+        <label for="course-area">Course area <span aria-hidden="true">*</span></label>
+        <select id="course-area" name="courseArea" required>
+          <option value="">Choose an area</option>
+          <option value="chapter-introduction">Chapter 8: Introduction</option>
+          <option value="chapter-role-functions">Chapter 8: Role Functions</option>
+          <option value="chapter-neglected-tester">Chapter 8: When the Tester Role Is Neglected</option>
+          <option value="chapter-problems-alleviated">Chapter 8: Problems the Tester Role Alleviates</option>
+          <option value="chapter-summary">Chapter 8: Summary</option>
+          <option value="quiz">Quiz</option>
+          <option value="other">Other</option>
+        </select>
+        <div class="conditional-field" id="other-area-field" hidden>
+          <label for="other-course-area">Which course area? <span aria-hidden="true">*</span></label>
+          <input id="other-course-area" name="otherCourseArea" type="text" maxlength="100" autocomplete="off">
+        </div>
+
+        <label for="feedback-message">Your feedback <span aria-hidden="true">*</span></label>
+        <textarea id="feedback-message" name="message" rows="5" maxlength="4000" required placeholder="Tell us what could be improved or what question you have."></textarea>
+
+        <label for="feedback-email">Email <span class="optional-label">(optional)</span></label>
+        <input id="feedback-email" name="contactEmail" type="email" maxlength="254" autocomplete="email" placeholder="Leave blank to send anonymously">
+
+        <p class="feedback-privacy-note">Your email is optional. Your feedback will be shared with the course owner.</p>
+        <p id="feedback-form-message" class="form-message" role="status" aria-live="polite" hidden></p>
+        <div class="feedback-form__actions">
+          <button class="button secondary" type="button" data-close-feedback>Cancel</button>
+          <button class="button" type="submit">Send feedback</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
