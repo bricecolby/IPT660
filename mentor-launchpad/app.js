@@ -527,6 +527,16 @@ function renderDashboard() {
     : 'Revisit any module or quiz at any time.';
   const trainingComplete =
     lessonModules.length > 0 && completedModules === lessonModules.length;
+  const certificateMentor = trainingComplete
+    ? document.querySelector('.session-mentor').textContent.trim()
+    : '';
+  const certificateIssueDate = trainingComplete
+    ? new Intl.DateTimeFormat('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      }).format(new Date())
+    : '';
 
   app.innerHTML = `<div class="page-wrap">
     <div class="dashboard-header${trainingComplete ? ' training-complete' : ''}"${trainingComplete ? ' role="status"' : ''}>
@@ -538,10 +548,28 @@ function renderDashboard() {
       <div class="dashboard-progress-copy">
         <p class="eyebrow">Learning progress</p>
         <h2 id="progress-summary-title">${completedModules} of ${lessonModules.length} modules complete</h2>
-        <p>Complete every practice step and score at least 4/5 to finish a module.</p>
+        <p>Complete every practice step and score at least 4/5 on the quiz to finish a module.</p>
       </div>
       <ol class="dashboard-progress-track" aria-label="Module completion progress" style="--module-count:${lessonModules.length}">${progressSteps}</ol>
     </section>
+    ${trainingComplete ? `<section class="certificate-section" aria-labelledby="certificate-section-title">
+      <div class="certificate-section-heading">
+        <div>
+          <p class="eyebrow">Achievement</p>
+          <h2 id="certificate-section-title">Your certificate is ready</h2>
+          <p>Print it or save it as a PDF for your records.</p>
+        </div>
+        <button class="button certificate-print-button" type="button" data-print-certificate>Print or save as PDF</button>
+      </div>
+      <article class="certificate-document" aria-labelledby="certificate-title">
+        <div class="certificate-brand"><span aria-hidden="true">UOS</span><strong>Utah Online School Mentor Launchpad</strong></div>
+        <p class="certificate-kicker">Certificate of Completion</p>
+        <p class="certificate-presented">This certificate is awarded to</p>
+        <h3 id="certificate-title" data-certificate-mentor></h3>
+        <p class="certificate-copy">For completing all mentor onboarding modules and passing each quiz.</p>
+        <p class="certificate-issue-date">Issued <time data-certificate-date></time></p>
+      </article>
+    </section>` : ''}
     <section class="dashboard-lessons" aria-labelledby="lesson-practice-title">
       <div class="dashboard-section-heading"><div><h2 id="lesson-practice-title">Your modules</h2><p>${nextStepDescription}</p></div></div>
       <div class="dashboard-module-grid">${lessonModules.map((module, index) => {
@@ -557,7 +585,7 @@ function renderDashboard() {
               ? `${quizDone} of ${module.quizBank.length} answered`
               : 'Not started';
           const quizActionLabel = !quizUnlocked
-            ? 'Quiz locked'
+            ? 'Locked'
             : progress?.quizFinished
               ? quizPassed
                 ? 'Review quiz'
@@ -582,9 +610,9 @@ function renderDashboard() {
             <div class="module-progress-list">
               <div><span>Lesson</span><strong>${viewed ? `${viewed} of ${lessonSections(module).length} viewed` : 'Not started'}</strong></div>
               <div><span>Practice</span><strong>${taskDone} of ${taskCount(module)} steps</strong></div>
-              <div><span>Quiz</span><strong>${quizUnlocked ? quizStatus : 'Locked · finish practice first'}</strong></div>
+              <div><span>Quiz</span><strong>${quizUnlocked ? quizStatus : 'Locked'}</strong></div>
             </div>
-            <div class="module-actions"><button class="button${isNextModule && !nextActionIsQuiz ? '' : ' secondary'}" type="button" data-open-module="${module.moduleId}">${viewed ? 'Continue lesson' : 'Start lesson'}</button><button class="button${nextActionIsQuiz ? '' : ' secondary'}" type="button" data-open-quiz="${module.moduleId}" ${quizUnlocked ? '' : 'disabled'} aria-label="${quizUnlocked ? `${module.title} quiz` : `${module.title} quiz locked. Complete all practice steps to unlock it.`}">${quizActionLabel}</button></div>
+            <div class="module-actions"><button class="button${isNextModule && !nextActionIsQuiz ? '' : ' secondary'}" type="button" data-open-module="${module.moduleId}">${viewed ? 'Continue lesson' : 'Start lesson'}</button><button class="button${nextActionIsQuiz ? '' : ' secondary'}" type="button" data-open-quiz="${module.moduleId}" ${quizUnlocked ? '' : 'disabled'} aria-label="${quizUnlocked ? `${module.title} quiz` : `${module.title} quiz locked`}">${quizActionLabel}</button></div>
           </article>`;
         }).join('')}</div>
     </section>
@@ -597,6 +625,12 @@ function renderDashboard() {
   app.querySelectorAll('[data-open-quiz]').forEach(button =>
     button.addEventListener('click', () => showQuiz(button.dataset.openQuiz))
   );
+
+  if (trainingComplete) {
+    app.querySelector('[data-certificate-mentor]').textContent = certificateMentor;
+    app.querySelector('[data-certificate-date]').textContent = certificateIssueDate;
+    app.querySelector('[data-print-certificate]').addEventListener('click', () => window.print());
+  }
 }
 
 function selectModule(moduleId) {
@@ -704,17 +738,30 @@ function renderProfile() {
     .slice(0, 2)
     .toUpperCase();
 
-  app.innerHTML = `<div class="page-wrap">
-    <div class="lesson-toolbar"><button class="back-link" type="button" data-action="dashboard">← Back to dashboard</button><span class="lesson-count">MENTOR PROFILE</span></div>
+  app.innerHTML = `<div class="page-wrap profile-page">
+    <div class="lesson-toolbar profile-toolbar"><button class="back-link" type="button" data-action="dashboard">← Back to dashboard</button></div>
     <section class="profile-card" aria-labelledby="profile-name">
-      <div class="profile-heading"><div class="profile-avatar" aria-hidden="true">${initials}</div><div><p class="eyebrow">Demo mentor</p><h1 id="profile-name">${signedInName}</h1><p class="profile-subtitle">Utah Online School mentor</p></div></div>
-      <div class="profile-details">
-        <div class="profile-detail"><span>Hire Date</span><strong>November 5, 2026</strong></div>
-        <div class="profile-detail"><span>Designation</span><strong>SOEP</strong></div>
-        <div class="profile-detail"><span>Grades</span><strong>9–12</strong></div>
-        <div class="profile-detail"><span>City</span><strong>Santaquin, UT</strong></div>
+      <header class="profile-heading">
+        <div class="profile-avatar" aria-hidden="true">${initials}</div>
+        <div class="profile-heading-copy">
+          <p class="eyebrow">Demo account</p>
+          <h1 id="profile-name">${signedInName}</h1>
+          <p class="profile-subtitle">Utah Online School mentor</p>
+        </div>
+      </header>
+      <div class="profile-info">
+        <div class="profile-section-heading">
+          <p class="eyebrow">At a glance</p>
+          <h2>Profile details</h2>
+        </div>
+        <div class="profile-details">
+          <div class="profile-detail"><span>Hire date</span><strong>November 5, 2026</strong></div>
+          <div class="profile-detail"><span>Designation</span><strong>State Online Education Program</strong></div>
+          <div class="profile-detail"><span>Grades</span><strong>9–12</strong></div>
+          <div class="profile-detail"><span>City</span><strong>St. George, UT</strong></div>
+        </div>
       </div>
-      <div class="profile-actions"><button class="button secondary" type="button" data-action="logout">Sign out</button></div>
+      <footer class="profile-actions"><button class="button secondary" type="button" data-action="logout">Sign out</button></footer>
     </section>
   </div>`;
 

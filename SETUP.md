@@ -29,6 +29,6 @@
 Use the following demo account on the sign-in page:
 
 - **Username:** `demo`
-- **Password:** `launchpad-demo`
+- **Password:** `demo123`
 
 These credentials are for this local demo only. Do not reuse them for real accounts.

@@ -99,16 +99,19 @@ db.exec(`
 `);
 
 const demoUsername = 'demo';
-const demoPassword = 'launchpad-demo';
+const demoPassword = 'demo123';
 const demoSalt = crypto.randomBytes(16).toString('hex');
 const demoPasswordHash = crypto
   .scryptSync(demoPassword, demoSalt, 64)
   .toString('hex');
 
 db.prepare(`
-  INSERT OR IGNORE INTO demo_mentors
+  INSERT INTO demo_mentors
     (mentor_id, username, display_name, password_hash)
   VALUES (?, ?, ?, ?)
+  ON CONFLICT (username) DO UPDATE SET
+    display_name = excluded.display_name,
+    password_hash = excluded.password_hash
 `).run(
   1,
   demoUsername,
@@ -117,10 +120,13 @@ db.prepare(`
 );
 
 const lessons = [
-  require('./content/email-signature-module.json'),
+  require('./content/mentor-expectations-module.json'),
   require('./content/google-voice-setup-module.json'),
-  require('./content/mentor-expectations-module.json')
+  require('./content/email-signature-module.json')
 ];
+const lessonOrder = new Map(
+  lessons.map((lesson, index) => [lesson.moduleId, index])
+);
 
 const insertLesson = db.prepare(`
   INSERT OR IGNORE INTO lessons
@@ -280,6 +286,10 @@ app.get('/api/lessons', requireMentor, (req, res) => {
     FROM lessons
     ORDER BY rowid
   `).all();
+
+  lessonList.sort(
+    (left, right) => lessonOrder.get(left.moduleId) - lessonOrder.get(right.moduleId)
+  );
 
   res.json(lessonList);
 });

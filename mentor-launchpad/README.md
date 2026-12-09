@@ -15,6 +15,6 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Demo sign-in
 
 - **Username:** `demo`
-- **Password:** `launchpad-demo`
+- **Password:** `demo123`
 
 These credentials are for this local demo only. Do not reuse them for real accounts.
