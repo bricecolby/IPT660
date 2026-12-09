@@ -36,7 +36,7 @@
         "id": "scenario-2",
         "title": "Behavioral Question",
         "context": "The employer wants to understand how you handle challenges in a team or academic setting.",
-        "question": "Tell me about a time you worked through a challenge with a team.",
+        "question": "Tell me about a time you worked through a challenge with a team. What was your role?",
         "skill_focus": [
           "STAR method",
           "Teamwork",
