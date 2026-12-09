@@ -15,13 +15,16 @@
     <div class="account-header"><h2 id="account-title">Your account</h2><button type="button" id="account-close" aria-label="Close account panel">×</button></div>
     <p id="account-message" role="status"></p>
     <form id="account-form">
-      <label id="account-name-label">Name<input name="name" autocomplete="name" maxlength="120"></label>
-      <label id="account-email-label">Email<input name="email" type="email" autocomplete="email" required></label>
-      <label id="account-password-label">Password<input name="password" type="password" autocomplete="current-password" minlength="12" required></label>
+      <label id="account-name-label"><span>Name</span><input name="name" autocomplete="name" maxlength="120"></label>
+      <label id="account-email-label"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+      <label id="account-reset-code-label" hidden><span>Reset code</span><input name="resetCode" autocomplete="one-time-code"></label>
+      <label id="account-password-label"><span>Password</span><input name="password" type="password" autocomplete="current-password" minlength="12" required></label>
+      <label id="account-confirm-password-label" hidden><span>Confirm new password</span><input name="confirmPassword" type="password" autocomplete="new-password" minlength="12"></label>
       <button class="primary-btn" type="submit" id="account-submit">Sign in</button>
     </form>
     <div class="account-actions">
       <button type="button" id="account-mode">Create account</button>
+      <button type="button" id="account-reset">Forgot password?</button>
       <button type="button" id="account-logout" hidden>Sign out</button>
     </div>
     <p class="field-hint">Signed-in profiles, ratings, and recordings are saved in the local database. Guest practice stays in this browser session.</p>`;
@@ -30,6 +33,7 @@
   const form = dialog.querySelector('#account-form');
   const message = dialog.querySelector('#account-message');
   const modeButton = dialog.querySelector('#account-mode');
+  const resetButton = dialog.querySelector('#account-reset');
   const logoutButton = dialog.querySelector('#account-logout');
   let mode = 'login';
 
@@ -45,16 +49,44 @@
   function showMode() {
     const editing = Boolean(user);
     const registering = mode === 'register' && !editing;
-    dialog.querySelector('#account-title').textContent = editing ? 'Your profile' : registering ? 'Create account' : 'Sign in';
+    const requestingReset = mode === 'reset-request' && !editing;
+    const confirmingReset = mode === 'reset-confirm' && !editing;
+    dialog.querySelector('#account-title').textContent = editing
+      ? 'Your profile'
+      : registering
+        ? 'Create account'
+        : requestingReset
+          ? 'Reset password'
+          : confirmingReset
+            ? 'Choose a new password'
+            : 'Sign in';
     dialog.querySelector('#account-name-label').hidden = !editing && !registering;
     dialog.querySelector('#account-email-label').hidden = editing;
-    dialog.querySelector('#account-password-label').hidden = editing;
+    dialog.querySelector('#account-reset-code-label').hidden = !confirmingReset;
+    dialog.querySelector('#account-password-label').hidden = editing || requestingReset;
+    dialog.querySelector('#account-confirm-password-label').hidden = !confirmingReset;
     form.elements.email.required = !editing;
-    form.elements.password.required = !editing;
-    form.elements.password.autocomplete = registering ? 'new-password' : 'current-password';
-    dialog.querySelector('#account-submit').textContent = editing ? 'Save profile' : registering ? 'Create account' : 'Sign in';
+    form.elements.resetCode.required = confirmingReset;
+    form.elements.password.required = !editing && !requestingReset;
+    form.elements.confirmPassword.required = confirmingReset;
+    form.elements.password.autocomplete = registering || confirmingReset ? 'new-password' : 'current-password';
+    dialog.querySelector('#account-password-label span').textContent = confirmingReset ? 'New password' : 'Password';
+    dialog.querySelector('#account-submit').textContent = editing
+      ? 'Save profile'
+      : registering
+        ? 'Create account'
+        : requestingReset
+          ? 'Get reset code'
+          : confirmingReset
+            ? 'Reset password'
+            : 'Sign in';
     modeButton.hidden = editing;
-    modeButton.textContent = registering ? 'Already have an account? Sign in' : 'Create account';
+    modeButton.textContent = requestingReset || confirmingReset
+      ? 'Back to sign in'
+      : registering
+        ? 'Already have an account? Sign in'
+        : 'Create account';
+    resetButton.hidden = editing || registering || requestingReset || confirmingReset;
     logoutButton.hidden = !editing;
     if (editing) {
       form.elements.name.value = user.name;
@@ -78,12 +110,60 @@
 
   button.addEventListener('click', () => { message.textContent = ''; showMode(); dialog.showModal(); });
   dialog.querySelector('#account-close').addEventListener('click', () => dialog.close());
-  modeButton.addEventListener('click', () => { mode = mode === 'register' ? 'login' : 'register'; message.textContent = ''; form.reset(); showMode(); });
+  modeButton.addEventListener('click', () => {
+    mode = mode === 'register' || mode === 'reset-request' || mode === 'reset-confirm' ? 'login' : 'register';
+    message.textContent = '';
+    form.reset();
+    showMode();
+  });
+  resetButton.addEventListener('click', () => {
+    mode = 'reset-request';
+    message.textContent = 'Enter the email address for your local account.';
+    form.elements.password.value = '';
+    form.elements.confirmPassword.value = '';
+    form.elements.resetCode.value = '';
+    showMode();
+  });
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    message.textContent = 'Saving…';
+    message.textContent = mode.startsWith('reset-') ? 'Working…' : 'Saving…';
     try {
+      if (!user && mode === 'reset-request') {
+        const result = await request('/api/password-reset/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: form.elements.email.value })
+        });
+        if (!result.resetCode) {
+          message.textContent = result.message;
+          return;
+        }
+        form.elements.resetCode.value = result.resetCode;
+        mode = 'reset-confirm';
+        showMode();
+        message.textContent = `${result.message} Local reset code: ${result.resetCode}`;
+        return;
+      }
+
+      if (!user && mode === 'reset-confirm') {
+        if (form.elements.password.value !== form.elements.confirmPassword.value) throw new Error('New passwords do not match');
+        await request('/api/password-reset/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: form.elements.email.value,
+            resetCode: form.elements.resetCode.value,
+            password: form.elements.password.value
+          })
+        });
+        form.reset();
+        mode = 'login';
+        showMode();
+        message.textContent = 'Password reset. Sign in with your new password.';
+        return;
+      }
+
       const path = user ? '/api/profile' : mode === 'register' ? '/api/register' : '/api/login';
       const body = user
         ? { name: form.elements.name.value }
@@ -102,6 +182,7 @@
     try {
       await request('/api/logout', { method: 'POST' });
       user = null;
+      mode = 'login';
       window.interviewReady.clearSavedData();
       form.reset();
       showMode();

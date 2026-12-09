@@ -12,6 +12,8 @@ npm start
 
 Open `http://localhost:3000`, select **Account**, and create an account. The server creates `data/interview-ready.sqlite` from `schema.sql` when it starts. The `data` folder is excluded from Git so student accounts and recordings are not committed.
 
+The **Forgot password?** option creates a one-time local reset code that expires after 15 minutes. Because this localhost prototype has no email service, the code appears in the account panel. A successful reset invalidates the account's existing login sessions.
+
 Guest practice works without an account. Signed-in ratings are saved when changed, and videos are saved when recording stops. Signing back in restores saved ratings and recordings. Reflection text and session interaction metrics continue to stay in the browser session.
 
 ## Data and API
@@ -21,6 +23,7 @@ Guest practice works without an account. Signed-in ratings are saved when change
 | Account name and email | `users` table |
 | Password | Salted scrypt hash in `users` |
 | Login | HttpOnly session cookie, with its hash in `sessions` |
+| Password reset | Hashed, one-time token in `password_reset_tokens` |
 | Rubric ratings | `ratings` table, per account and question |
 | Video | `videos` table, per account and question, up to 25 MB each |
 

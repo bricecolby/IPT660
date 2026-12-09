@@ -26,6 +26,7 @@ const staticFiles = new Map([
 ]);
 const maxVideoBytes = 25 * 1024 * 1024;
 const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
+const passwordResetLifetime = 15 * 60 * 1000;
 
 function respond(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
@@ -177,6 +178,53 @@ const server = http.createServer(async (req, res) => {
       if (!user || typeof password !== 'string' || !verifyPassword(password, user.password_hash)) return fail(res, 401, 'Invalid email or password');
       setSession(res, user.id, req);
       return respond(res, 200, { id: user.id, name: user.name, email: user.email });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/password-reset/request') {
+      const { email } = await readJson(req);
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) return fail(res, 400, 'Enter a valid email address');
+      db.prepare('DELETE FROM password_reset_tokens WHERE expires_at <= ?').run(Date.now());
+      const account = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+      if (!account) return respond(res, 200, { message: 'If that account exists, a reset code is available.' });
+
+      const resetCode = crypto.randomBytes(8).toString('hex');
+      const tokenHash = crypto.createHash('sha256').update(resetCode).digest('hex');
+      db.prepare(`
+        INSERT INTO password_reset_tokens (token_hash, user_id, expires_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET
+          token_hash = excluded.token_hash,
+          expires_at = excluded.expires_at,
+          created_at = CURRENT_TIMESTAMP
+      `).run(tokenHash, account.id, Date.now() + passwordResetLifetime);
+      return respond(res, 200, {
+        message: 'Use this one-time local reset code within 15 minutes.',
+        resetCode,
+        expiresInMinutes: 15
+      });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/password-reset/confirm') {
+      const { email, resetCode, password } = await readJson(req);
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanCode = String(resetCode || '').trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(cleanEmail) || !cleanCode || typeof password !== 'string' || password.length < 12 || password.length > 200) {
+        return fail(res, 400, 'Enter your email, reset code, and a new password of at least 12 characters');
+      }
+      const tokenHash = crypto.createHash('sha256').update(cleanCode).digest('hex');
+      const reset = db.prepare(`
+        SELECT password_reset_tokens.user_id
+        FROM password_reset_tokens
+        JOIN users ON users.id = password_reset_tokens.user_id
+        WHERE users.email = ? AND password_reset_tokens.token_hash = ? AND password_reset_tokens.expires_at > ?
+      `).get(cleanEmail, tokenHash, Date.now());
+      if (!reset) return fail(res, 400, 'Reset code is invalid or expired');
+
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash(password), reset.user_id);
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').run(reset.user_id);
+      db.prepare('DELETE FROM password_reset_tokens WHERE user_id = ?').run(reset.user_id);
+      return respond(res, 200, { ok: true });
     }
 
     if (req.method === 'POST' && url.pathname === '/api/logout') {
