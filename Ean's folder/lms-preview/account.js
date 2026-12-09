@@ -168,6 +168,7 @@
       }
 
       const editingProfile = Boolean(user);
+      const signingIn = !editingProfile && mode === 'login';
       const path = editingProfile ? '/api/profile' : mode === 'register' ? '/api/register' : '/api/login';
       const body = editingProfile
         ? { name: form.elements.name.value }
@@ -176,7 +177,7 @@
       await loadSavedData();
       form.elements.password.value = '';
       showMode();
-      if (editingProfile) {
+      if (editingProfile || signingIn) {
         dialog.close();
         window.location.hash = 'home';
         window.scrollTo(0, 0);
