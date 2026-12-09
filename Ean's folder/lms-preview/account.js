@@ -167,14 +167,21 @@
         return;
       }
 
-      const path = user ? '/api/profile' : mode === 'register' ? '/api/register' : '/api/login';
-      const body = user
+      const editingProfile = Boolean(user);
+      const path = editingProfile ? '/api/profile' : mode === 'register' ? '/api/register' : '/api/login';
+      const body = editingProfile
         ? { name: form.elements.name.value }
         : { name: form.elements.name.value, email: form.elements.email.value, password: form.elements.password.value };
-      user = await request(path, { method: user ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      user = await request(path, { method: editingProfile ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       await loadSavedData();
       form.elements.password.value = '';
       showMode();
+      if (editingProfile) {
+        dialog.close();
+        window.location.hash = 'home';
+        window.scrollTo(0, 0);
+        return;
+      }
       message.textContent = 'Account ready. Your assessment and recordings will be saved here.';
     } catch (error) {
       message.textContent = error.message;
