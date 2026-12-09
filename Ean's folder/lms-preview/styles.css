@@ -49,6 +49,9 @@ a { color: inherit; }
 .sidebar-note { display: flex; gap: 10px; margin: auto 5px 16px; padding: 14px 12px; border: 1px solid rgba(198,221,238,.16); border-radius: 12px; background: rgba(255,255,255,.055); }
 .sidebar-note p { margin: 0; color: #c5d5e3; font-size: 11px; line-height: 1.55; }
 .note-icon { color: #f6cf7b; font-size: 15px; }
+.sidebar-logout { width: calc(100% - 10px); margin: 0 5px 12px; padding: 10px 12px; border: 1px solid rgba(198,221,238,.28); border-radius: 9px; background: rgba(255,255,255,.06); color: #e8f2f8; font: 600 12px 'Segoe UI', Arial, sans-serif; text-align: left; }
+.sidebar-logout:hover, .sidebar-logout:focus-visible { border-color: #6ebeb3; background: rgba(110,190,179,.14); color: #fff; }
+.sidebar-logout[hidden] { display: none; }
 .sidebar-footer { padding: 12px 8px 0; border-top: 1px solid rgba(198,221,238,.15); color: #90abc1; font-size: 10px; }
 .main-area { min-height: 100vh; margin-left: 280px; display: flex; flex-direction: column; }
 .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: 66px; padding: 0 clamp(24px, 5vw, 72px); border-bottom: 1px solid #e4ebf0; background: rgba(255,255,255,.93); backdrop-filter: blur(12px); }

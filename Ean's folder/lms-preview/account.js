@@ -35,6 +35,7 @@
   const modeButton = dialog.querySelector('#account-mode');
   const resetButton = dialog.querySelector('#account-reset');
   const logoutButton = dialog.querySelector('#account-logout');
+  const sidebarLogoutButton = document.getElementById('sidebar-logout');
   let mode = 'login';
 
   async function request(path, options = {}) {
@@ -88,6 +89,7 @@
         : 'Create account';
     resetButton.hidden = editing || registering || requestingReset || confirmingReset;
     logoutButton.hidden = !editing;
+    sidebarLogoutButton.hidden = !editing;
     if (editing) {
       form.elements.name.value = user.name;
       form.elements.email.value = user.email;
@@ -189,7 +191,7 @@
     }
   });
 
-  logoutButton.addEventListener('click', async () => {
+  async function signOut(closeAccountPanel) {
     try {
       await request('/api/logout', { method: 'POST' });
       user = null;
@@ -198,10 +200,18 @@
       form.reset();
       showMode();
       message.textContent = 'Signed out.';
+      if (closeAccountPanel) {
+        if (dialog.open) dialog.close();
+        window.location.hash = 'home';
+        window.scrollTo(0, 0);
+      }
     } catch (error) {
       message.textContent = error.message;
     }
-  });
+  }
+
+  logoutButton.addEventListener('click', () => signOut(false));
+  sidebarLogoutButton.addEventListener('click', () => signOut(true));
 
   window.addEventListener('interview-rating-change', async event => {
     if (!user) return;
